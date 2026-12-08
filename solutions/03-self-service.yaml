@@ -1,0 +1,101 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ex280-shop-quota
+  namespace: ex280-shop
+spec:
+  hard:
+    pods: "10"
+    requests.cpu: "2"
+    requests.memory: 2Gi
+    limits.cpu: "4"
+    limits.memory: 4Gi
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ex280-shop-limits
+  namespace: ex280-shop
+spec:
+  limits:
+  - type: Container
+    max:
+      cpu: "1"
+      memory: 1Gi
+    min:
+      cpu: 10m
+      memory: 16Mi
+    default:
+      cpu: 200m
+      memory: 256Mi
+    defaultRequest:
+      cpu: 50m
+      memory: 64Mi
+---
+apiVersion: quota.openshift.io/v1
+kind: ClusterResourceQuota
+metadata:
+  name: ex280-developers-quota
+spec:
+  selector:
+    labels:
+      matchLabels:
+        ex280.lab/quota-group: ex280-developers
+  quota:
+    hard:
+      pods: "20"
+      requests.cpu: "4"
+      requests.memory: 8Gi
+      limits.cpu: "8"
+      limits.memory: 8Gi
+---
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: ex280-project-request
+  namespace: openshift-config
+objects:
+- apiVersion: project.openshift.io/v1
+  kind: Project
+  metadata:
+    name: ${PROJECT_NAME}
+    labels:
+      ex280.lab/managed: "true"
+    annotations:
+      openshift.io/description: ${PROJECT_DESCRIPTION}
+      openshift.io/display-name: ${PROJECT_DISPLAYNAME}
+      openshift.io/requester: ${PROJECT_REQUESTING_USER}
+  spec: {}
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    name: admin
+    namespace: ${PROJECT_NAME}
+    annotations:
+      openshift.io/description: Allows ${PROJECT_ADMIN_USER} to administer the ${PROJECT_NAME} project.
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: admin
+  subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: ${PROJECT_ADMIN_USER}
+- apiVersion: v1
+  kind: ResourceQuota
+  metadata:
+    name: ex280-default-quota
+    namespace: ${PROJECT_NAME}
+  spec:
+    hard:
+      pods: "20"
+      requests.cpu: "2"
+      requests.memory: 4Gi
+      limits.cpu: "4"
+      limits.memory: 8Gi
+parameters:
+- name: PROJECT_NAME
+- name: PROJECT_DISPLAYNAME
+- name: PROJECT_DESCRIPTION
+- name: PROJECT_ADMIN_USER
+- name: PROJECT_REQUESTING_USER

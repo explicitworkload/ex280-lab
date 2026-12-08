@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ex280-worker
+  namespace: ex280-secure
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ex280-worker
+  template:
+    metadata:
+      labels:
+        app: ex280-worker
+    spec:
+      serviceAccountName: ex280-worker
+      automountServiceAccountToken: true
+      securityContext:
+        runAsUser: 1000
+      containers:
+      - name: worker
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: app-secret
+          mountPath: /var/run/ex280
+          readOnly: true
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      volumes:
+      - name: app-secret
+        secret:
+          secretName: ex280-app-secret

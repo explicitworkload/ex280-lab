@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ex280-tcp
+  namespace: ex280-tcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ex280-tcp
+  template:
+    metadata:
+      labels:
+        app: ex280-tcp
+    spec:
+      containers:
+      - name: tcp
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ex280-tcp
+  namespace: ex280-tcp
+spec:
+  type: LoadBalancer
+  selector:
+    app: ex280-tcp
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080

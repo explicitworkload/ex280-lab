@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ex280-hello
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+      - name: hello
+        env:
+        - name: OVERLAY
+          value: edge

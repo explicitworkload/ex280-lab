@@ -1,0 +1,8 @@
+.tmp-*
+*.kubeconfig
+users.htpasswd
+*.key
+*.crt
+.DS_Store
+__pycache__/
+*.pyc

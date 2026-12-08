@@ -1,0 +1,37 @@
+# 03 — Quotas, limit ranges, and the project template
+
+## Scenario
+
+Cap the shop project, give it default container sizes, and make later projects inherit a label and a quota. Add a cluster quota that covers the developers' labeled projects.
+
+## Constraints
+
+- Project `ex280-shop` already exists from task 02.
+- `ResourceQuota` `ex280-shop-quota` in `ex280-shop`:
+  - `pods`: 10
+  - `requests.cpu`: 2
+  - `requests.memory`: 2Gi
+  - `limits.cpu`: 4
+  - `limits.memory`: 4Gi
+- `LimitRange` `ex280-shop-limits` in `ex280-shop`, type `Container`:
+  - max cpu `1`, memory `1Gi`
+  - min cpu `10m`, memory `16Mi`
+  - default cpu `200m`, memory `256Mi`
+  - defaultRequest cpu `50m`, memory `64Mi`
+- Template `ex280-project-request` in `openshift-config` is the cluster project request template (`project.config.openshift.io/cluster`). OpenShift uses that one template for every new project on this cluster.
+- The template still creates the `Project`, still binds `${PROJECT_ADMIN_USER}` to the `admin` role, and declares parameters `PROJECT_NAME`, `PROJECT_DISPLAYNAME`, `PROJECT_DESCRIPTION`, `PROJECT_ADMIN_USER`, and `PROJECT_REQUESTING_USER`.
+- The template labels the project `ex280.lab/managed=true` and creates `ResourceQuota` `ex280-default-quota` with pods `20`, requests.cpu `2`, requests.memory `4Gi`, limits.cpu `4`, limits.memory `8Gi`.
+- `ClusterResourceQuota` `ex280-developers-quota` selects projects labeled `ex280.lab/quota-group=ex280-developers`. Hard limits: pods `20`, requests.cpu `4`, requests.memory `8Gi`, limits.cpu `8`, limits.memory `8Gi`.
+- Put that label on `ex280-shop` only. Leave it off the project template so later unrelated projects stay outside this cluster quota.
+
+## Done when
+
+- The shop quota, shop limit range, template, project-request pointer, cluster quota, and shop label match the constraints.
+
+## Grade
+
+```bash
+./verify/check.sh 03
+```
+
+Answer key, after you try: [solutions/03-self-service.md](../solutions/03-self-service.md) and [solutions/03-self-service.sh](../solutions/03-self-service.sh).

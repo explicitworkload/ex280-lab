@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ex280-hello
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ex280-hello
+  template:
+    metadata:
+      labels:
+        app: ex280-hello
+    spec:
+      containers:
+      - name: hello
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: GREETING
+          valueFrom:
+            configMapKeyRef:
+              name: ex280-hello-config
+              key: GREETING
+        - name: APP_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: ex280-hello-secret
+              key: APP_TOKEN
+        volumeMounts:
+        - name: ex280-config
+          mountPath: /etc/ex280/config
+          readOnly: true
+        - name: ex280-secret
+          mountPath: /etc/ex280/secret
+          readOnly: true
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      volumes:
+      - name: ex280-config
+        configMap:
+          name: ex280-hello-config
+      - name: ex280-secret
+        secret:
+          secretName: ex280-hello-secret
