@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: e418-tick
+  namespace: e418-jobs
+spec:
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: tick
+            image: registry.access.redhat.com/ubi9/ubi:latest
+            imagePullPolicy: IfNotPresent
+            command: ["/bin/bash", "-c", "echo tick"]
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 200m
+                memory: 256Mi

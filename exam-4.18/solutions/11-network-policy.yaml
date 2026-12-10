@@ -1,0 +1,137 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: e418-api
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: e418-client
+  labels:
+    e418.lab/net: client
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e418-api
+  namespace: e418-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e418-api
+  template:
+    metadata:
+      labels:
+        app: e418-api
+    spec:
+      containers:
+      - name: api
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: e418-api
+  namespace: e418-api
+spec:
+  selector:
+    app: e418-api
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e418-client-allow
+  namespace: e418-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e418-client
+      access: allow
+  template:
+    metadata:
+      labels:
+        app: e418-client
+        access: allow
+    spec:
+      containers:
+      - name: client
+        image: registry.access.redhat.com/ubi9/ubi:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sleep", "infinity"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e418-client-deny
+  namespace: e418-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e418-client
+      access: deny
+  template:
+    metadata:
+      labels:
+        app: e418-client
+        access: deny
+    spec:
+      containers:
+      - name: client
+        image: registry.access.redhat.com/ubi9/ubi:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sleep", "infinity"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: e418-api-allow
+  namespace: e418-api
+spec:
+  podSelector:
+    matchLabels:
+      app: e418-api
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          e418.lab/net: client
+      podSelector:
+        matchLabels:
+          access: allow
+    ports:
+    - protocol: TCP
+      port: 8080

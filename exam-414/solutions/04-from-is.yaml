@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e414-from-is
+  namespace: e414-images
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e414-from-is
+  template:
+    metadata:
+      labels:
+        app: e414-from-is
+    spec:
+      containers:
+      - name: hello
+        image: image-registry.openshift-image-registry.svc:5000/e414-images/e414-hello:latest
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi

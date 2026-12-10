@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: e414-web
+  namespace: e414-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: gp3-csi
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e414-web
+  namespace: e414-data
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e414-web
+  template:
+    metadata:
+      labels:
+        app: e414-web
+    spec:
+      containers:
+      - name: hello
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+        volumeMounts:
+        - name: web
+          mountPath: /data
+      volumes:
+      - name: web
+        persistentVolumeClaim:
+          claimName: e414-web

@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: e418-web
+  namespace: e418-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: gp3-csi
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e418-web
+  namespace: e418-data
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e418-web
+  template:
+    metadata:
+      labels:
+        app: e418-web
+    spec:
+      containers:
+      - name: hello
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+        volumeMounts:
+        - name: web
+          mountPath: /data
+      volumes:
+      - name: web
+        persistentVolumeClaim:
+          claimName: e418-web

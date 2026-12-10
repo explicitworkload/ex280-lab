@@ -151,6 +151,21 @@ def whoami() -> str:
     return result.stdout.strip()
 
 
+def user_groups(user: str) -> list[str]:
+    """Groups stored on OpenShift Group objects for this username.
+
+    `oc auth can-i --as` does not load those groups. A real login token does,
+    so impersonation has to pass each one with `--as-group`.
+    """
+    if user.startswith("system:"):
+        return []
+    found = []
+    for item in get_items("group"):
+        if user in (item.get("users") or []):
+            found.append(item["metadata"]["name"])
+    return sorted(found)
+
+
 def can_i(verb: str, resource: str, namespace: str | None = None, as_user: str | None = None, all_namespaces: bool = False) -> bool:
     cmd = ["oc", "--context", CTX, "auth", "can-i", verb, resource]
     if namespace:
@@ -159,6 +174,8 @@ def can_i(verb: str, resource: str, namespace: str | None = None, as_user: str |
         cmd.append("--all-namespaces")
     if as_user:
         cmd.append(f"--as={as_user}")
+        for group in user_groups(as_user):
+            cmd.append(f"--as-group={group}")
     result = run(cmd)
     return result.stdout.strip().lower().startswith("yes")
 

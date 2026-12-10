@@ -81,6 +81,18 @@ oc adm policy add-role-to-group admin ex280-leads -n ex280-shop
 
 If a group already exists, `oc adm groups new` fails. The script uses `oc adm groups add-users` in that case.
 
+A real login as `ex280-devb` can get pods. This check does not:
+
+```bash
+oc auth can-i get pods -n ex280-shop --as=ex280-devb
+```
+
+Impersonation does not load OpenShift groups, so that command answers `no` even when the `edit` binding is correct. Pass the group the same way the login token does:
+
+```bash
+oc auth can-i get pods -n ex280-shop --as=ex280-devb --as-group=ex280-developers
+```
+
 ## Check
 
 ```bash

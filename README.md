@@ -72,4 +72,6 @@ The grader only reads the cluster. It also runs `oc exec` for the network-policy
 | 14 | [tasks/14-observe.md](tasks/14-observe.md) | Repair a broken app and use the console |
 | 15 | [tasks/15-cleanup.md](tasks/15-cleanup.md) | Remove lab objects and keep `rhbk` |
 
-Older exam blueprints included persistent storage, probes, image streams, and spreading pods across nodes. The current 4.22 objectives do not, and this cluster has one node, so those drills are omitted.
+Older exam blueprints included persistent storage, probes, image streams, rollbacks, and pod placement. Those drills are in [exam-414/](exam-414/README.md). [exam-414/4.22-differences.md](exam-414/4.22-differences.md) compares the published 4.14, 4.18, and 4.22 objectives.
+
+The 4.18 and 4.22 objective lists match. [exam-4.18/](exam-4.18/README.md) is a practice set for that blueprint, and [exam-4.18/4.18-vs-4.22.md](exam-4.18/4.18-vs-4.22.md) is the 4.18 versus 4.22 note. Tasks 17–24 in that folder repeat the exam-414 drills and are marked as 4.14 material. The `e418` objects are separate from `ex280` and `e414`.

@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e418-worker
+  namespace: e418-secure
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e418-worker
+  template:
+    metadata:
+      labels:
+        app: e418-worker
+    spec:
+      serviceAccountName: e418-worker
+      securityContext:
+        runAsUser: 1000
+      containers:
+      - name: worker
+        image: registry.access.redhat.com/ubi9/ubi:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sleep", "infinity"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
