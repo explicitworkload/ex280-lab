@@ -11,7 +11,7 @@ oc get ingresscontroller default -n openshift-ingress-operator \
   -o jsonpath='domain={.status.domain}{"\n"}publishing={.status.endpointPublishingStrategy.type}{"\n"}'
 ```
 
-The domain should be the apps domain in `cluster.env`, and publishing should stay `LoadBalancerService`. This step is only a read. Changing that controller affects every route on the cluster.
+The domain should be the apps domain in `cluster.env`. Leave the publishing type as it is. This step is only a read. Changing that controller affects every route on the cluster.
 
 ## 2. Create a certificate for the route host
 

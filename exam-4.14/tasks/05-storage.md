@@ -7,7 +7,7 @@ Request block storage from the cluster's default storage class and mount it on a
 ## Constraints
 
 - Namespace `e414-data`.
-- PersistentVolumeClaim `e414-web`: `1Gi`, access mode `ReadWriteOnce`, `storageClassName` `gp3-csi`.
+- PersistentVolumeClaim `e414-web`: `1Gi`, access mode `ReadWriteOnce`, using the cluster's default StorageClass. On this sandbox that class is `gp3-csi`. Another cluster uses whatever class is marked default.
 - Deployment `e414-web`, container name `hello`, image `quay.io/openshift/origin-hello-openshift:latest`, port `8080`, label `app=e414-web`, one replica, task 01 resource sizes.
 - Mount the claim at `/data`.
 

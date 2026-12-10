@@ -3,7 +3,6 @@ kind: Route
 metadata:
   name: ex280-hello
 spec:
-  host: ex280-hello.apps.ocp.76rfz.sandbox502.opentlc.com
   to:
     kind: Service
     name: ex280-hello

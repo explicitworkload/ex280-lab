@@ -2,13 +2,13 @@
 
 ## Scenario
 
-Run a pod on a worker that is not a control-plane node and not the GPU node. Record a toleration for a lab taint. Do not add that taint to any node.
+Run a pod on a worker. Record a toleration for a lab taint. Do not add that taint to any node. A compact cluster's control-plane nodes are also workers, and that still counts.
 
 ## Constraints
 
 - Namespace `e414-place`.
 - Deployment `e414-place`, container name `hello`, image `quay.io/openshift/origin-hello-openshift:latest`, port `8080`, label `app=e414-place`, one replica, task 01 resource sizes.
-- Required node affinity: the node has label `node-role.kubernetes.io/worker`, and it does not have `node-role.kubernetes.io/control-plane` or `node-role.kubernetes.io/gpu`.
+- Required node affinity: the node has label `node-role.kubernetes.io/worker`.
 - Toleration: key `e414.lab/schedule`, operator `Exists`, effect `NoSchedule`.
 - No node has a taint with key `e414.lab/schedule`.
 

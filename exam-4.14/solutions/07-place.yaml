@@ -20,10 +20,6 @@ spec:
             - matchExpressions:
               - key: node-role.kubernetes.io/worker
                 operator: Exists
-              - key: node-role.kubernetes.io/control-plane
-                operator: DoesNotExist
-              - key: node-role.kubernetes.io/gpu
-                operator: DoesNotExist
       tolerations:
       - key: e414.lab/schedule
         operator: Exists

@@ -2,7 +2,7 @@
 
 ## Scenario
 
-Expose a TCP hello app outside the cluster. This sandbox is on AWS, so `type: LoadBalancer` creates an AWS load balancer. Leave MetalLB uninstalled.
+Expose a TCP hello app with a Service of type `LoadBalancer`. Leave MetalLB uninstalled. An external address appears only when the cluster has a load-balancer implementation. The grade does not wait for that address.
 
 ## Constraints
 
@@ -12,7 +12,7 @@ Expose a TCP hello app outside the cluster. This sandbox is on AWS, so `type: Lo
 
 ## Done when
 
-- `status.loadBalancer.ingress` has a hostname or an IP. AWS can take a few minutes. Grade again when the address is there.
+- The service type is `LoadBalancer` and the deployment is available.
 
 ## Grade
 

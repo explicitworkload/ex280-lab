@@ -15,8 +15,8 @@ oclab() {
 require_admin() {
   local who
   who="$(oclab whoami)"
-  if [[ "${who}" != "admin" ]]; then
-    echo "run this as admin (whoami=${who})" >&2
+  if [[ "${who}" != "admin" && "${who}" != "kubeadmin" ]]; then
+    echo "run this as admin or kubeadmin (whoami=${who})" >&2
     exit 1
   fi
 }

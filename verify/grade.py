@@ -254,7 +254,8 @@ def route_admitted(route: dict) -> bool:
 
 
 def hard_matches(actual: dict | None, expected: dict[str, tuple[str, str]]) -> tuple[bool, str]:
-    actual = actual or {}
+    if not isinstance(actual, dict):
+        actual = {}
     mismatches = []
     for key, (value, kind) in expected.items():
         if not qty_equal(actual.get(key), value, kind):
@@ -269,33 +270,11 @@ def template_objects(template: dict) -> list[dict]:
 def check_safety() -> None:
     G.section("safety")
     who = whoami()
-    G.check(who == "admin", "current context user is admin", f"whoami={who}")
+    G.check(who in ("admin", "kubeadmin"), "current context user is admin or kubeadmin", f"whoami={who}")
 
     web_pv = ENV.get("WEB_PV", "").strip()
     if web_pv:
         G.check(get_named("pv", web_pv) is not None, f"pre-existing pv {web_pv} is still present")
-    for namespace in ("cert-manager-operator", "openshift-lightspeed"):
-        G.check(get_named("namespace", namespace) is not None, f"namespace {namespace} is present")
-
-    expected_csv = (
-        ("cert-manager-operator", "cert-manager-operator"),
-        ("openshift-lightspeed", "lightspeed-operator"),
-    )
-    for namespace, prefix in expected_csv:
-        phase = None
-        for item in get_items("csv", namespace):
-            if item["metadata"]["name"].startswith(prefix):
-                phase = (item.get("status") or {}).get("phase")
-                break
-        G.check(phase == "Succeeded", f"{prefix} CSV in {namespace} is Succeeded", f"phase={phase}")
-
-    nodes = get_items("nodes")
-    G.check(len(nodes) >= 1, "cluster node list is readable")
-    tainted = []
-    for node in nodes:
-        for taint in (node.get("spec") or {}).get("taints") or []:
-            tainted.append(f"{node['metadata']['name']}:{taint.get('key')}:{taint.get('effect')}")
-    G.check(not tainted, "the only node has no taints", ", ".join(tainted))
 
 
 def check_preserved_admin_provider() -> None:
@@ -485,9 +464,21 @@ def check_03() -> None:
         required = {"PROJECT_NAME", "PROJECT_DISPLAYNAME", "PROJECT_DESCRIPTION", "PROJECT_ADMIN_USER", "PROJECT_REQUESTING_USER"}
         G.check(required <= names, "project template declares the five project parameters", f"missing={sorted(required - names)}")
         objects = template_objects(template)
-        project = next((item for item in objects if item.get("kind") == "Project"), None)
-        labels = ((project or {}).get("metadata") or {}).get("labels") or {}
-        G.check(labels.get("ex280.lab/managed") in ("true", True), "project template labels new projects ex280.lab/managed=true")
+        project = next((item for item in objects if isinstance(item, dict) and item.get("kind") == "Project"), None)
+        labels = ((project or {}).get("metadata") or {}).get("labels")
+        if isinstance(labels, dict):
+            label_ok = labels.get("ex280.lab/managed") in ("true", True)
+            label_detail = "" if label_ok else f"labels={labels}"
+        else:
+            label_ok = False
+            label_detail = (
+                'metadata.labels must be a map, for example:\n'
+                '          labels:\n'
+                '            ex280.lab/managed: "true"'
+            )
+            if labels is not None:
+                label_detail = f"labels is a {type(labels).__name__} ({labels!r}). {label_detail}"
+        G.check(label_ok, "project template labels new projects ex280.lab/managed=true", label_detail)
         binding = next((item for item in objects if item.get("kind") == "RoleBinding"), None)
         role_name = ((binding or {}).get("roleRef") or {}).get("name")
         subject_names = [subject.get("name") for subject in (binding or {}).get("subjects") or []]
@@ -695,7 +686,7 @@ def check_08() -> None:
     ingress = get_named("ingresscontroller", "default", "openshift-ingress-operator")
     domain = ((ingress or {}).get("status") or {}).get("domain")
     publishing = ((((ingress or {}).get("status") or {}).get("endpointPublishingStrategy") or {}).get("type"))
-    G.check(domain == ENV["APPS_DOMAIN"] and publishing == "LoadBalancerService", "default ingress controller domain and LoadBalancerService publishing are unchanged", f"domain={domain} publishing={publishing}")
+    G.check(domain == ENV["APPS_DOMAIN"], "default ingress controller domain matches cluster.env", f"domain={domain} publishing={publishing}")
 
     host = f"ex280-hello-tls.{ENV['APPS_DOMAIN']}"
     route = get_named("route", "ex280-hello-tls", ENV["PROJECT_SHOP"])
@@ -801,10 +792,7 @@ def check_10() -> None:
     service = get_named("service", "ex280-tcp", namespace)
     spec = (service or {}).get("spec") or {}
     ports = spec.get("ports") or []
-    ingress = (((service or {}).get("status") or {}).get("loadBalancer") or {}).get("ingress") or []
-    published = [item.get("hostname") or item.get("ip") for item in ingress if item.get("hostname") or item.get("ip")]
     G.check(spec.get("type") == "LoadBalancer" and any(port_number(item.get("port")) == 8080 for item in ports), "service ex280-tcp is LoadBalancer port 8080")
-    G.check(bool(published), "service ex280-tcp has an external address", "AWS has not published an address yet; re-run this check after a few minutes" if service else "service missing")
 
 
 def sa_has_anyuid(namespace: str, service_account: str) -> bool:

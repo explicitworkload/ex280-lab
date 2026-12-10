@@ -15,7 +15,7 @@ The practice window is over. Remove everything this lab added and leave the plat
 - If `project.config.openshift.io/cluster` points at template `ex280-project-request`, clear that pointer and delete the template from `openshift-config`.
 - Remove cluster role binding subjects for `ex280-` users and for service accounts in `ex280-` namespaces. That includes the `anyuid` grant for `system:serviceaccount:ex280-secure:ex280-worker`, and the OpenShift Pipelines subject `pipeline` in `ex280-shop`.
 - If subscription `grafana-operator` is still installed, delete the subscription, its CSV, and its operator group. Leave CRDs alone. The Loki CRDs under `loki.grafana.com` belong to the cluster, not this lab.
-- cert-manager and OpenShift Lightspeed stay installed when they were already there. User `admin` stays.
+- User `admin` stays. Leave any operator that was already installed. The grader does not require cert-manager or OpenShift Lightspeed.
 
 ## Done when
 

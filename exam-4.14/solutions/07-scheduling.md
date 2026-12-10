@@ -2,7 +2,7 @@
 
 Walkthrough for [07-scheduling.sh](07-scheduling.sh) and [07-place.yaml](07-place.yaml).
 
-Required node affinity is a filter. The pod runs only on a node that has `node-role.kubernetes.io/worker` and does not have `node-role.kubernetes.io/control-plane` or `node-role.kubernetes.io/gpu`. On this sandbox the control-plane nodes are also labeled `worker`, so the worker label alone would still allow a master. The `DoesNotExist` expressions keep the pod off those nodes and off the GPU node.
+Required node affinity keeps the pod on a node labeled `node-role.kubernetes.io/worker`. A compact cluster's control-plane nodes also have that label, and the grade accepts them. This sandbox also has a GPU worker. You can add a `DoesNotExist` rule for `node-role.kubernetes.io/gpu` if you want to keep the pod off that node. The grade does not require it.
 
 A toleration does not place the pod. It only says the pod may run on a node that carries a matching taint. The key `e414.lab/schedule` is not on any node, so this toleration currently changes nothing about scheduling. It is here so you can see the object the exam-style step would require.
 

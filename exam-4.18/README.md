@@ -51,7 +51,7 @@ Work as `admin`. Each task states the goal and the end state. After you try it, 
 | 18 | [tasks/18-scale-hpa.md](tasks/18-scale-hpa.md) | 4.14: requests, scale, and autoscaling |
 | 19 | [tasks/19-rollback.md](tasks/19-rollback.md) | 4.14: roll back a failed deployment |
 | 20 | [tasks/20-imagestream.md](tasks/20-imagestream.md) | 4.14: image stream and trigger |
-| 21 | [tasks/21-storage.md](tasks/21-storage.md) | 4.14: persistent claim on `gp3-csi` |
+| 21 | [tasks/21-storage.md](tasks/21-storage.md) | 4.14: persistent claim on the default storage class |
 | 22 | [tasks/22-statefulset.md](tasks/22-statefulset.md) | 4.14: StatefulSet volume |
 | 23 | [tasks/23-scheduling.md](tasks/23-scheduling.md) | 4.14 notes: placement and a toleration |
 | 24 | [tasks/24-cluster-inspect.md](tasks/24-cluster-inspect.md) | 4.14: read the version, do not upgrade |

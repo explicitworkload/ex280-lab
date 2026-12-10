@@ -31,15 +31,15 @@ spec:
 
 `type: LoadBalancer` asks the cloud controller for an external address. The selector sends that traffic to the hello pods. `port` is the port on the load balancer. `targetPort` is the port on the pod.
 
-## 3. Wait for the application, then for the address
+## 3. Wait for the application
 
 ```bash
 oc apply -f solutions/10-loadbalancer.yaml
 oc -n ex280-tcp rollout status deployment/ex280-tcp
-oc -n ex280-tcp get service ex280-tcp -w
+oc -n ex280-tcp get service ex280-tcp
 ```
 
-`status.loadBalancer.ingress` stays empty until AWS finishes provisioning. That often takes a few minutes. The field then contains a hostname such as an `elb.amazonaws.com` name. Re-run the grader after the hostname appears.
+The grade checks that the service type is `LoadBalancer`. It does not require `status.loadBalancer.ingress`. That field stays empty until the cluster has a load-balancer implementation. On this sandbox, AWS fills it with an `elb.amazonaws.com` hostname. A cluster without one still passes.
 
 Deleting this namespace, which task 15 does, also deletes the Service, and the cloud controller deletes the AWS load balancer.
 

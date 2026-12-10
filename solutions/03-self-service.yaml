@@ -32,23 +32,6 @@ spec:
       cpu: 50m
       memory: 64Mi
 ---
-apiVersion: quota.openshift.io/v1
-kind: ClusterResourceQuota
-metadata:
-  name: ex280-developers-quota
-spec:
-  selector:
-    labels:
-      matchLabels:
-        ex280.lab/quota-group: ex280-developers
-  quota:
-    hard:
-      pods: "20"
-      requests.cpu: "4"
-      requests.memory: 8Gi
-      limits.cpu: "8"
-      limits.memory: 8Gi
----
 apiVersion: template.openshift.io/v1
 kind: Template
 metadata:
@@ -99,3 +82,20 @@ parameters:
 - name: PROJECT_DESCRIPTION
 - name: PROJECT_ADMIN_USER
 - name: PROJECT_REQUESTING_USER
+---
+apiVersion: quota.openshift.io/v1
+kind: ClusterResourceQuota
+metadata:
+  name: ex280-developers-quota
+spec:
+  selector:
+    labels:
+      matchLabels:
+        ex280.lab/quota-group: ex280-developers
+  quota:
+    hard:
+      pods: "20"
+      requests.cpu: "4"
+      requests.memory: 8Gi
+      limits.cpu: "8"
+      limits.memory: 8Gi

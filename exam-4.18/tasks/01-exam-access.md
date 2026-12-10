@@ -7,7 +7,7 @@ Confirm you are on the sandbox in `cluster.env`, and be able to describe how a 4
 ## Constraints
 
 - Stay on the context and API named in `cluster.env`.
-- `oc whoami` is `admin`.
+- `oc whoami` is `admin` or `kubeadmin`.
 - Do not SSH to a workbench and do not `oc login` as `kubeadmin` in this shell.
 - If a task tells you to remove the kubeadmin user, first confirm that another account has `cluster-admin` and that you can log in as that account. Otherwise you lose access to the cluster for the rest of the exam.
 

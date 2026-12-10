@@ -2,7 +2,7 @@
 
 Walkthrough for [05-storage.sh](05-storage.sh) and [05-storage.yaml](05-storage.yaml).
 
-A PersistentVolumeClaim asks for size and access. The storage class decides which provisioner creates the volume. On this sandbox the default class is `gp3-csi` (`ebs.csi.aws.com`). EBS is block storage: one node mounts it, so the access mode is `ReadWriteOnce`. The class uses `WaitForFirstConsumer`, so the claim stays `Pending` until the deployment pod is scheduled. Apply the claim and the deployment together, then wait for the rollout. The rollout is what makes the claim bind.
+A PersistentVolumeClaim asks for size and access. The manifest leaves `storageClassName` empty so the cluster's default class is used. On this sandbox that class is `gp3-csi`. The grade checks that the claim is Bound, `1Gi`, and `ReadWriteOnce`. It does not require the class name. Block classes mount on one node, so the access mode is `ReadWriteOnce`. Many classes use `WaitForFirstConsumer`, so the claim stays Pending until the deployment pod is scheduled. Apply the claim and the deployment together, then wait for the rollout.
 
 ```bash
 oc get sc

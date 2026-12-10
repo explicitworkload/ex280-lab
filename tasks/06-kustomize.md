@@ -2,14 +2,15 @@
 
 ## Scenario
 
-Keep the hello app in a base and an overlay. The overlay is what you apply.
+Write a Kustomize base and overlay for the hello app already running in `ex280-shop`. You create both directories, then apply the overlay. The tree under `solutions/06-kustomize/` is the answer key, listed at the bottom, after you try.
 
 ## Constraints
 
-- Base contains the task 04 service and edge route and the task 05 config map, secret, env vars, and volume mounts. Base replica count is 1.
-- Overlay sets replicas to 2 and adds env `OVERLAY=edge` on container `hello`.
-- Apply the overlay with `oc apply -k`.
-- The config map and secret names stay `ex280-hello-config` and `ex280-hello-secret`.
+- The base describes the app from tasks 04 and 05: the deployment, the service, the edge route, the config map, the secret, the environment variables, and the volume mounts. Base replica count is 1. The container name stays `hello`.
+- The overlay points at that base. It sets replicas to 2 and adds env `OVERLAY=edge` on container `hello`.
+- Apply that overlay directory with `oc apply -k`. That command builds the overlay and applies the result.
+- The config map and secret names stay `ex280-hello-config` and `ex280-hello-secret`. The task 05 environment variables and mounts stay on the container.
+- Directory names are yours. The grader reads the live deployment, not your files.
 
 ## Done when
 

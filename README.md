@@ -54,7 +54,7 @@ oc --context "$(grep ^CLUSTER_CONTEXT= cluster.env | cut -d= -f2-)" whoami
 oc --context "$(grep ^CLUSTER_CONTEXT= cluster.env | cut -d= -f2-)" get oauth cluster
 ```
 
-Parent-lab solution scripts expect `whoami` to be `admin`.
+Parent-lab solution scripts expect `whoami` to be `admin` or `kubeadmin`.
 
 Tools on the workstation: `oc` close to the cluster version, `python3`, `htpasswd` with bcrypt (`htpasswd -B`), `openssl`, and `helm` 3. Run the shell scripts with `bash`.
 
@@ -66,7 +66,7 @@ Grade from the repository root:
 ./verify/check.sh
 ```
 
-`./verify/check.sh` grades safety and tasks 01–14. Task 15 is separate, so a full grade still passes while the lab is installed. Task 13 checks that grafana-operator is absent, so that section also passes before you install it. After the CSV is `Succeeded`, and before you uninstall it, run `./verify/check.sh 13-installed`. A failing safety check means a node was tainted or an operator the grader still watches moved. Fix that before you trust the other results.
+`./verify/check.sh` grades safety and tasks 01–14. Task 15 is separate, so a full grade still passes while the lab is installed. Task 13 checks that grafana-operator is absent, so that section also passes before you install it. After the CSV is `Succeeded`, and before you uninstall it, run `./verify/check.sh 13-installed`. A failing safety check means the context in `cluster.env` is not logged in as `admin` or `kubeadmin`. Fix that before you trust the other results.
 
 The other two sets use the same pattern:
 
@@ -101,7 +101,7 @@ On a shared cluster, leave these alone:
 - The `system:authenticated:oauth` group on the self-provisioner binding. Removing it stops project creation for everyone else.
 - Node taints, drains, machine-config pauses, and cluster upgrades.
 - MetalLB and Multus. On 4.18 and 4.22, non-HTTP exposure is a `Service` of type `LoadBalancer`.
-- cert-manager and OpenShift Lightspeed, when they are already installed.
+- Operators you did not install for this lab, including cert-manager or OpenShift Lightspeed when those are already present.
 
 ## Repository map
 

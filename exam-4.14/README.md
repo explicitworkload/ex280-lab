@@ -13,7 +13,7 @@ Authentication, groups, quotas, routes, secrets, Kustomize, Helm, network policy
 Scripts read [cluster.env](../cluster.env) and pass `--context` on every `oc` call. They do not change `oauth/cluster`, cert-manager, or OpenShift Lightspeed.
 
 - Projects and objects use the prefix `e414`.
-- Storage uses this sandbox's default class, `gp3-csi` (EBS, ReadWriteOnce).
+- Storage uses the cluster's default StorageClass. On this sandbox that class is `gp3-csi`.
 - Nothing in these scripts taints a node or starts a cluster upgrade.
 
 When you are finished:

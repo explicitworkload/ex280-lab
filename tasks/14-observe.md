@@ -30,7 +30,7 @@ Running that script again puts the broken image and the missing key back.
 
 The grader does not click the console. Do this yourself and tick it off:
 
-- [ ] Open https://console-openshift-console.apps.ocp.76rfz.sandbox502.opentlc.com as `admin`.
+- [ ] Open `https://console-openshift-console.<APPS_DOMAIN>` from `cluster.env`.
 - [ ] Administration → Cluster Settings shows version 4.22.
 - [ ] Observe → Alerting loads the alert list.
 - [ ] Workloads → Deployments in project `ex280-fix` shows the failing deployment and its events before the repair.

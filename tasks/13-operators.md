@@ -23,7 +23,7 @@ Install a small optional operator into its own namespace, confirm the CSV, then 
 
 - The midpoint check passes while the CSV is `Succeeded`.
 - After removal, namespace `ex280-operators` is gone and no subscription named `grafana-operator` remains.
-- The `cert-manager-operator` and `lightspeed-operator` CSVs are still `Succeeded` when those operators were already installed.
+- Operators that were already on the cluster are still installed. The grader does not require cert-manager or OpenShift Lightspeed.
 
 ## Grade
 

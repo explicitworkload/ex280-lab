@@ -6,9 +6,9 @@ Inspect the default ingress path, leave it alone, and add a second route that pr
 
 ## Constraints
 
-- Read `IngressController` `default` in `openshift-ingress-operator`. Its domain stays `apps.ocp.76rfz.sandbox502.opentlc.com` and its endpoint publishing stays `LoadBalancerService`.
+- Read `IngressController` `default` in `openshift-ingress-operator`. Its domain stays the `APPS_DOMAIN` value in `cluster.env`. Leave its endpoint publishing as the cluster already has it. A cluster without a cloud load balancer often uses `HostNetwork` instead of `LoadBalancerService`.
 - Route `ex280-hello-tls` in `ex280-shop` targets service `ex280-hello`.
-- Host `ex280-hello-tls.apps.ocp.76rfz.sandbox502.opentlc.com`.
+- Host `ex280-hello-tls.<APPS_DOMAIN>`.
 - Termination `edge` or `reencrypt`, with `tls.certificate` and `tls.key` set from a certificate whose name is that host.
 - The route is admitted.
 
