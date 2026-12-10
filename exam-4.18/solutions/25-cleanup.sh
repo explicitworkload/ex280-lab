@@ -44,9 +44,8 @@ sys.exit(0 if found else 1)
   oclab adm policy remove-cluster-role-from-user self-provisioner e418-builder
 fi
 
-if oclab auth can-i use securitycontextconstraints/anyuid --as=system:serviceaccount:e418-secure:e418-worker 2>/dev/null | grep -q '^yes$'; then
-  oclab adm policy remove-scc-from-user anyuid -z e418-worker -n e418-secure
-fi
+oclab adm policy remove-scc-from-user anyuid system:serviceaccount:e418-secure:e418-worker || true
+oclab adm policy remove-scc-from-user anyuid -z e418-worker || true
 
 if oclab get clusterrolebinding self-provisioner -o json >/dev/null 2>&1; then
   oclab get clusterrolebinding self-provisioner -o json | python3 -c '

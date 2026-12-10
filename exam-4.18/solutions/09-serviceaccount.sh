@@ -14,7 +14,7 @@ oclab -n e418-secure create rolebinding e418-pod-reader \
   --dry-run=client -o yaml | oclab apply -f -
 sa_user="system:serviceaccount:e418-secure:e418-worker"
 if ! oclab auth can-i use securitycontextconstraints/anyuid --as="${sa_user}" | grep -q '^yes$'; then
-  oclab adm policy add-scc-to-user anyuid -z e418-worker -n e418-secure
+  oclab adm policy add-scc-to-user anyuid "${sa_user}"
 fi
 oclab apply -f "${LAB}/exam-4.18/solutions/09-worker.yaml"
 oclab -n e418-secure rollout status deployment/e418-worker --timeout=180s
