@@ -9,7 +9,7 @@ A deployment was applied with a missing image tag and a missing config key. Repa
 This is the one task with a starter state. It only writes namespace `ex280-fix`.
 
 ```bash
-./setup/14-broken-app.sh
+./tasks/setup/14-broken-app.sh
 ```
 
 Running that script again puts the broken image and the missing key back.

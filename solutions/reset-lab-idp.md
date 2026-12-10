@@ -13,8 +13,8 @@ The script exits unless that variable is `yes`.
 ## Steps
 
 1. Confirm the current context from `cluster.env` is `admin`.
-2. Read `oauth/cluster` and refuse to continue when provider `rhbk` is missing.
-3. Build a merge patch whose `identityProviders` list is the live list with `ex280-htpasswd` removed. The `rhbk` entry is copied unchanged, including its issuer, client ID, and client secret reference.
+2. Read `oauth/cluster`.
+3. Build a merge patch whose `identityProviders` list is the live list with `ex280-htpasswd` removed. Every other entry is copied unchanged. When `PRESERVE_IDP` names a provider that is already there, the script refuses a patch that would drop it.
 4. `oc patch oauth cluster --type=merge` writes that list.
 5. Restart `deployment/oauth-openshift` in `openshift-authentication` and wait for the rollout so the pod drops the HTPasswd file.
 
@@ -26,4 +26,4 @@ Secret `ex280-htpasswd` in `openshift-config` is left in place. Task 15 deletes 
 oc get oauth cluster -o jsonpath='{range .spec.identityProviders[*]}{.name}{" "}{.type}{"\n"}{end}'
 ```
 
-The list should contain `rhbk` and should not contain `ex280-htpasswd`.
+The list should not contain `ex280-htpasswd`. Every other provider is still there.

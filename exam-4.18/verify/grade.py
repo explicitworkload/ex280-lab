@@ -180,10 +180,6 @@ def check_safety() -> None:
     G.section("safety")
     result = run(["oc", "--context", CTX, "whoami"])
     G.check(result.returncode == 0 and result.stdout.strip() == "admin", "current context user is admin")
-    oauth = get_named("oauth", "cluster")
-    providers = ((oauth or {}).get("spec") or {}).get("identityProviders") or []
-    rhbk = next((item for item in providers if item.get("name") == ENV["PRESERVE_IDP"]), None)
-    G.check(rhbk is not None and rhbk.get("type") == "OpenID", f"{ENV['PRESERVE_IDP']} OpenID provider is present")
     G.check(self_provisioner_left_alone(), "self-provisioner was not pinned off or reduced to a custom group")
 
 
@@ -327,8 +323,29 @@ def password_matches(text: str, user: str, password: str) -> bool:
     return proc.returncode == 0
 
 
+def check_preserved_admin_provider() -> None:
+    """HTPasswd task only. Empty PRESERVE_IDP means this cluster has no extra login to keep."""
+    name = ENV.get("PRESERVE_IDP", "").strip()
+    if not name:
+        return
+    oauth = get_named("oauth", "cluster")
+    providers = ((oauth or {}).get("spec") or {}).get("identityProviders") or []
+    item = next((entry for entry in providers if entry.get("name") == name), None)
+    G.check(item is not None, f"identity provider {name} is still present")
+    if not item:
+        return
+    issuer = ENV.get("RHBK_ISSUER", "").strip()
+    client_id = ENV.get("RHBK_CLIENT_ID", "").strip()
+    openid = item.get("openID") or {}
+    if issuer:
+        G.check(openid.get("issuer") == issuer, f"{name} issuer is unchanged")
+    if client_id:
+        G.check(openid.get("clientID") == client_id, f"{name} client ID is unchanged")
+
+
 def check_02() -> None:
     G.section("02 htpasswd")
+    check_preserved_admin_provider()
     oauth = get_named("oauth", "cluster")
     providers = ((oauth or {}).get("spec") or {}).get("identityProviders") or []
     provider = next((item for item in providers if item.get("name") == "e418-htpasswd"), None)

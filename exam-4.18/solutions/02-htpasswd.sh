@@ -3,7 +3,6 @@ set -euo pipefail
 LAB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "${LAB}/lib/common.sh"
 require_admin
-require_rhbk
 command -v htpasswd >/dev/null
 
 file="$(mktemp /tmp/e418-htpasswd.XXXXXX)"
@@ -21,11 +20,11 @@ patch="$(mktemp /tmp/e418-oauth.XXXXXX)"
 oclab get oauth cluster -o json | python3 -c '
 import json, os, sys
 data = json.load(sys.stdin)
-keep = os.environ["PRESERVE_IDP"]
-providers = (data.get("spec") or {}).get("identityProviders") or []
-providers = [p for p in providers if p.get("name") != "e418-htpasswd"]
-if not any(p.get("name") == keep and p.get("type") == "OpenID" for p in providers):
-    sys.exit(keep + " OpenID provider is missing; refusing to patch oauth")
+keep = os.environ.get("PRESERVE_IDP", "").strip()
+original = (data.get("spec") or {}).get("identityProviders") or []
+providers = [p for p in original if p.get("name") != "e418-htpasswd"]
+if keep and any(p.get("name") == keep for p in original) and not any(p.get("name") == keep for p in providers):
+    sys.exit(keep + " was removed from the identity provider list; refusing to patch oauth")
 providers.append({
     "name": "e418-htpasswd",
     "mappingMethod": "claim",

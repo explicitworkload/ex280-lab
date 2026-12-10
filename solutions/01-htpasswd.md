@@ -2,7 +2,7 @@
 
 Walkthrough for [01-htpasswd.sh](01-htpasswd.sh). The script pins the context from `cluster.env`. The commands below are the same steps.
 
-This adds a second login method for the shop accounts. `admin` keeps signing in through the existing `rhbk` Keycloak provider.
+This adds a second login method for the shop accounts. The patch copies the live identity provider list and appends `ex280-htpasswd`. If `admin` signs in through `rhbk`, that provider stays. A cluster without `rhbk` keeps whatever providers it already has.
 
 ## 1. Build a bcrypt password file
 
@@ -31,7 +31,7 @@ The secret key has to be exactly `htpasswd`. `--from-file=htpasswd=...` sets tha
 oc get oauth cluster -o json > /tmp/oauth.json
 ```
 
-Read the current `identityProviders` array, keep every existing entry (including the full `rhbk` object, with its issuer, client ID, and client secret reference), and append:
+Read the current `identityProviders` array, keep every existing entry, and append:
 
 ```yaml
 - name: ex280-htpasswd
@@ -48,9 +48,9 @@ Then send the whole list back:
 oc patch oauth cluster --type=merge --patch-file /tmp/oauth-patch.json
 ```
 
-A merge patch replaces the entire `identityProviders` array. The patch therefore has to include the `rhbk` object you just read. `mappingMethod: claim` means a successful login creates the OpenShift user and identity from the username in the file.
+A merge patch replaces the entire `identityProviders` array. The patch has to include every provider you just read. If `admin` signs in through `rhbk`, that object stays in the patch, including its issuer, client ID, and client secret reference. `mappingMethod: claim` means a successful login creates the OpenShift user and identity from the username in the file.
 
-The script stops if `rhbk` is missing before it writes the patch.
+The script refuses the patch only when `PRESERVE_IDP` names a provider that is already on the cluster and the new list would drop it. A missing `rhbk` provider is not an error.
 
 ## 4. Reload the OAuth server
 
@@ -59,7 +59,7 @@ oc -n openshift-authentication rollout restart deployment/oauth-openshift
 oc -n openshift-authentication rollout status deployment/oauth-openshift --timeout=300s
 ```
 
-The OAuth deployment mounts the HTPasswd secret. Restarting it loads the new file. Console login pauses until the new pod is ready, then both `rhbk` and `ex280-htpasswd` are available.
+The OAuth deployment mounts the HTPasswd secret. Restarting it loads the new file. Console login pauses until the new pod is ready, then `ex280-htpasswd` is available beside the providers that were already there.
 
 ## Check
 
@@ -68,4 +68,4 @@ oc get oauth cluster -o jsonpath='{range .spec.identityProviders[*]}{.name}{" "}
 ./verify/check.sh 01
 ```
 
-The list should show `rhbk` and `ex280-htpasswd`.
+The list should show `ex280-htpasswd` and every provider that was already on the cluster. When `PRESERVE_IDP=rhbk`, that includes `rhbk`.

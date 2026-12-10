@@ -42,7 +42,9 @@ Product docs:
 4. Grade that one task.
 5. Open the matching file under `solutions/` after you have tried it. Each walkthrough explains the steps. The shell script beside it is the same procedure.
 
-Set `CLUSTER_CONTEXT`, `API`, and `APPS_DOMAIN` to your cluster. `CLUSTER_CONTEXT` has to be a context name that `oc config get-contexts` already lists. `PRESERVE_IDP` is the OpenID provider the HTPasswd tasks must leave in place. The sample uses `rhbk`. On your own cluster, set it to the provider your admin login uses. Replacing the identity provider list with only HTPasswd can lock you out.
+Set `CLUSTER_CONTEXT`, `API`, and `APPS_DOMAIN` to your cluster. `CLUSTER_CONTEXT` has to be a context name that `oc config get-contexts` already lists. Most clusters have no `rhbk` provider, and the graders do not look for one. The exception is task 01: if `admin` signs in through `rhbk`, set `PRESERVE_IDP=rhbk` so that task appends HTPasswd without removing `rhbk`. Leave `PRESERVE_IDP` empty when you do not use that provider. Replacing the identity provider list with only HTPasswd logs out the account you are using.
+
+If a task tells you to remove the kubeadmin user, first confirm that another account has `cluster-admin` and that you can log in as that account. Otherwise you lose access to the cluster for the rest of the exam.
 
 Confirm the context before the first task:
 
@@ -64,7 +66,7 @@ Grade from the repository root:
 ./verify/check.sh
 ```
 
-`./verify/check.sh` grades safety and tasks 01–14. Task 15 is separate, so a full grade still passes while the lab is installed. Task 13 checks that grafana-operator is absent, so that section also passes before you install it. After the CSV is `Succeeded`, and before you uninstall it, run `./verify/check.sh 13-installed`. A failing safety check means the preserved identity provider or a pre-existing operator moved. Fix that before you trust the other results.
+`./verify/check.sh` grades safety and tasks 01–14. Task 15 is separate, so a full grade still passes while the lab is installed. Task 13 checks that grafana-operator is absent, so that section also passes before you install it. After the CSV is `Succeeded`, and before you uninstall it, run `./verify/check.sh 13-installed`. A failing safety check means a node was tainted or an operator the grader still watches moved. Fix that before you trust the other results.
 
 The other two sets use the same pattern:
 
@@ -94,12 +96,12 @@ Each set uses its own prefix. You can leave all three installed on one cluster. 
 
 On a shared cluster, leave these alone:
 
-- The provider named by `PRESERVE_IDP`. The answer keys read the live `oauth/cluster` object and append HTPasswd.
-- `kubeadmin`, if that secret exists.
+- The identity provider you use to log in. Task 01 reads the live list and appends HTPasswd. When that provider is `rhbk`, set `PRESERVE_IDP=rhbk`.
+- `kubeadmin`, until another `cluster-admin` account can log in.
 - The `system:authenticated:oauth` group on the self-provisioner binding. Removing it stops project creation for everyone else.
 - Node taints, drains, machine-config pauses, and cluster upgrades.
 - MetalLB and Multus. On 4.18 and 4.22, non-HTTP exposure is a `Service` of type `LoadBalancer`.
-- Keycloak, cert-manager, and OpenShift Lightspeed, when they are already installed.
+- cert-manager and OpenShift Lightspeed, when they are already installed.
 
 ## Repository map
 
@@ -111,7 +113,7 @@ On a shared cluster, leave these alone:
 | [solutions/](solutions/README.md) | Walkthroughs and scripts for `tasks/`. |
 | [verify/](verify/check.sh) | Read-only grader for `tasks/`. |
 | [lib/common.sh](lib/common.sh) | Helpers sourced by the parent solution scripts. |
-| [setup/](setup/14-broken-app.sh) | Seeds the broken application for task 14. |
+| [tasks/setup/](tasks/setup/14-broken-app.sh) | Seeds the broken application for task 14. |
 | [exam-4.18/](exam-4.18/README.md) | 4.18 practice set. Tasks 17–24 are the 4.14 drills. |
 | [exam-4.14/](exam-4.14/README.md) | 4.14 objectives that the root lab does not cover. |
 
@@ -121,7 +123,7 @@ Work these in order when your exam is 4.22. The same skills, under `e418` names,
 
 | Task | File | Objective |
 | --- | --- | --- |
-| 01 | [tasks/01-htpasswd.md](tasks/01-htpasswd.md) | HTPasswd identity provider beside the preserved provider |
+| 01 | [tasks/01-htpasswd.md](tasks/01-htpasswd.md) | HTPasswd identity provider beside the logins already on the cluster |
 | 02 | [tasks/02-users-rbac.md](tasks/02-users-rbac.md) | Users, password change, groups, project RBAC |
 | 03 | [tasks/03-self-service.md](tasks/03-self-service.md) | Quotas, limit range, project template |
 | 04 | [tasks/04-manifests.md](tasks/04-manifests.md) | Deployment, service, edge route |
@@ -135,4 +137,4 @@ Work these in order when your exam is 4.22. The same skills, under `e418` names,
 | 12 | [tasks/12-jobs.md](tasks/12-jobs.md) | Job and CronJob |
 | 13 | [tasks/13-operators.md](tasks/13-operators.md) | Install and remove grafana-operator |
 | 14 | [tasks/14-observe.md](tasks/14-observe.md) | Repair a broken app and use the console |
-| 15 | [tasks/15-cleanup.md](tasks/15-cleanup.md) | Remove `ex280` objects and keep the preserved provider |
+| 15 | [tasks/15-cleanup.md](tasks/15-cleanup.md) | Remove `ex280` objects and leave every other login in place |

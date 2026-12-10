@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes e418 objects. Keeps rhbk, ex280-htpasswd, and the default self-provisioner group.
+# Removes e418 objects. Leaves every other identity provider and the default self-provisioner group.
 set -euo pipefail
 LAB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "${LAB}/lib/common.sh"
@@ -10,7 +10,6 @@ if [[ "${E418_CLEANUP:-}" != "yes" ]]; then
 fi
 
 require_admin
-require_rhbk
 
 if oclab get clusterrolebinding -o json | python3 -c '
 import json, sys
@@ -101,11 +100,11 @@ patch="$(mktemp /tmp/e418-oauth.XXXXXX)"
 oclab get oauth cluster -o json | python3 -c '
 import json, os, sys
 data = json.load(sys.stdin)
-keep = os.environ["PRESERVE_IDP"]
+keep = os.environ.get("PRESERVE_IDP", "").strip()
 providers = (data.get("spec") or {}).get("identityProviders") or []
 kept = [p for p in providers if p.get("name") != "e418-htpasswd"]
-if not any(p.get("name") == keep and p.get("type") == "OpenID" for p in kept):
-    sys.exit(keep + " OpenID provider is missing; refusing to patch oauth")
+if keep and any(p.get("name") == keep for p in providers) and not any(p.get("name") == keep for p in kept):
+    sys.exit(keep + " was removed from the identity provider list; refusing to patch oauth")
 json.dump({"spec": {"identityProviders": kept}}, sys.stdout)
 ' > "${patch}"
 oclab patch oauth cluster --type=merge --patch-file "${patch}"

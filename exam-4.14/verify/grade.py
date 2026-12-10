@@ -167,10 +167,6 @@ def version_stable() -> tuple[bool, str]:
 def check_safety() -> None:
     G.section("safety")
     G.check(whoami() == "admin", "current context user is admin")
-    oauth = get_named("oauth", "cluster")
-    providers = ((oauth or {}).get("spec") or {}).get("identityProviders") or []
-    rhbk = next((item for item in providers if item.get("name") == ENV["PRESERVE_IDP"]), None)
-    G.check(rhbk is not None and rhbk.get("type") == "OpenID", f"{ENV['PRESERVE_IDP']} OpenID provider is present")
 
 
 def check_01() -> None:

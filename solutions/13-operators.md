@@ -2,7 +2,7 @@
 
 Walkthrough for [13-operators.sh](13-operators.sh) and [13-operator.yaml](13-operator.yaml).
 
-Operator Lifecycle Manager installs an operator from a `Subscription`. This catalog entry, `grafana-operator` on channel `v5` from `community-operators`, supports `OwnNamespace`, so it can be installed into one namespace and removed afterward. Keycloak, cert-manager, and Lightspeed are already installed and are left alone.
+Operator Lifecycle Manager installs an operator from a `Subscription`. This catalog entry, `grafana-operator` on channel `v5` from `community-operators`, supports `OwnNamespace`, so it can be installed into one namespace and removed afterward. Operators that were already installed are left alone.
 
 ## 1. Namespace, operator group, and subscription
 

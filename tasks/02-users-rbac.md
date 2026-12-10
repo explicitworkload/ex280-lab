@@ -6,7 +6,7 @@ Turn the HTPasswd accounts into OpenShift users, change one password, and give t
 
 ## Constraints
 
-- Complete task 01 first. Leave provider `ex280-htpasswd` and provider `rhbk` in place.
+- Complete task 01 first. Leave provider `ex280-htpasswd` and every other identity provider in place.
 - Project: `ex280-shop`.
 - Users `ex280-deva`, `ex280-devb`, and `ex280-lead` each have an identity `ex280-htpasswd:<user>`. A successful login creates the user and the identity. Keep the admin kubeconfig on the `admin` context; use a separate kubeconfig for those logins.
 - Change `ex280-deva` to `DevA-pass-2`. `DevA-pass-1` must stop matching. `ex280-devb` stays `DevB-pass-1`. `ex280-lead` stays `Lead-pass-1`.

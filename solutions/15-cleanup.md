@@ -6,7 +6,7 @@ Walkthrough for [15-cleanup.sh](15-cleanup.sh).
 EX280_CLEANUP=yes ./solutions/15-cleanup.sh
 ```
 
-The script exits immediately unless that variable is `yes`. It also exits if provider `rhbk` is missing, before it changes OAuth. Every `oc` call uses the context in `cluster.env`.
+The script exits immediately unless that variable is `yes`. Every `oc` call uses the context in `cluster.env`.
 
 ## 1. Remember whether OAuth has to reload
 
@@ -45,13 +45,13 @@ The script lists every ClusterRoleBinding and removes subjects whose name starts
 oc delete secret ex280-htpasswd -n openshift-config
 ```
 
-Then read `oauth/cluster`, drop only the provider named `ex280-htpasswd`, and merge-patch the list back. The patch still contains the full `rhbk` object. The same guard as task 01 refuses to write the patch when `rhbk` is missing.
+Then read `oauth/cluster`, drop only the provider named `ex280-htpasswd`, and merge-patch the list back. Every other provider is copied unchanged. The patch is refused only when `PRESERVE_IDP` names a provider that is already on the cluster and the new list would drop it.
 
 If the provider or the secret existed at the start, restart `deployment/oauth-openshift` and wait for the rollout.
 
 ## 6. What stays
 
-User `admin`, provider `rhbk`, and the Keycloak, cert-manager, and Lightspeed subscriptions stay. CRDs stay, including the Loki CRDs under `loki.grafana.com`.
+User `admin` and every identity provider other than `ex280-htpasswd` stay. cert-manager and Lightspeed stay when they were already installed. CRDs stay, including the Loki CRDs under `loki.grafana.com`.
 
 ## Check
 

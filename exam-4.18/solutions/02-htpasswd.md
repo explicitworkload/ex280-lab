@@ -2,7 +2,7 @@
 
 Walkthrough for [02-htpasswd.sh](02-htpasswd.sh). The script pins the context from `cluster.env`. The commands below are the same steps.
 
-This adds `e418-htpasswd` beside the providers already on the cluster. `rhbk` stays. If `ex280-htpasswd` is already in the list, it stays too.
+This adds `e418-htpasswd` beside the providers already on the cluster. If `admin` signs in through `rhbk`, that provider stays. If `ex280-htpasswd` is already in the list, it stays too.
 
 ## 1. Build a bcrypt password file
 
@@ -31,7 +31,7 @@ The secret key has to be exactly `htpasswd`. The OAuth server reads identity pro
 oc get oauth cluster -o json > /tmp/oauth.json
 ```
 
-Read the current `identityProviders` array, keep every existing entry (including the full `rhbk` object, with its issuer, client ID, and client secret reference), and append:
+Read the current `identityProviders` array, keep every existing entry, and append:
 
 ```yaml
 - name: e418-htpasswd
@@ -48,9 +48,9 @@ Then send the whole list back:
 oc patch oauth cluster --type=merge --patch-file /tmp/oauth-patch.json
 ```
 
-A merge patch replaces the entire `identityProviders` array. The patch has to include `rhbk`, and `ex280-htpasswd` if that provider is already there. Writing a file that contains only `e418-htpasswd` removes Keycloak. `mappingMethod: claim` means a successful login creates the user and the identity from the username in the file.
+A merge patch replaces the entire `identityProviders` array. The patch has to include every provider you just read, including `ex280-htpasswd` when that provider is already there, and `rhbk` when that is how `admin` logs in. Writing a file that contains only `e418-htpasswd` removes the login you are using. `mappingMethod: claim` means a successful login creates the user and the identity from the username in the file.
 
-The script stops if `rhbk` is missing before it writes the patch.
+The script refuses the patch only when `PRESERVE_IDP` names a provider that is already on the cluster and the new list would drop it. A missing `rhbk` provider is not an error.
 
 ## 4. Reload the OAuth server
 
@@ -68,4 +68,4 @@ oc get oauth cluster -o jsonpath='{range .spec.identityProviders[*]}{.name}{" "}
 ./exam-4.18/verify/check.sh 02
 ```
 
-The list should still show `rhbk`, and it should now show `e418-htpasswd`.
+The list should now show `e418-htpasswd` and every provider that was already on the cluster. When `PRESERVE_IDP=rhbk`, that includes `rhbk`.

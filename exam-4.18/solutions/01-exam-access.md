@@ -12,7 +12,7 @@ After that login, `oc whoami` is `kubeadmin` and the kubeconfig on the workbench
 
 This repository is already logged in. `cluster.env` names the admin context and the API. `./exam-4.18/verify/check.sh` passes that context on every `oc` call. Do not run `oc login` in the admin shell. A login without `--kubeconfig` pointing at a throwaway file replaces the admin context.
 
-Do not delete `secret/kubeadmin` in `kube-system`. The parent lab's admin is the `rhbk` user. The exam can ask you to remove `kubeadmin` because that cluster is thrown away after the sitting.
+If a task tells you to remove the kubeadmin user, first confirm that another account has `cluster-admin` and that you can log in as that account. Otherwise you lose access to the cluster for the rest of the exam. On this cluster, leave `secret/kubeadmin` in `kube-system`.
 
 ```bash
 oc whoami

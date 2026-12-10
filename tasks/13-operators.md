@@ -2,7 +2,7 @@
 
 ## Scenario
 
-Install a small optional operator into its own namespace, confirm the CSV, then remove it. Keycloak, cert-manager, and Lightspeed stay installed.
+Install a small optional operator into its own namespace, confirm the CSV, then remove it. Operators that were already installed stay installed.
 
 ## Constraints
 
@@ -23,7 +23,7 @@ Install a small optional operator into its own namespace, confirm the CSV, then 
 
 - The midpoint check passes while the CSV is `Succeeded`.
 - After removal, namespace `ex280-operators` is gone and no subscription named `grafana-operator` remains.
-- The `rhbk-operator`, `cert-manager-operator`, and `lightspeed-operator` CSVs are still `Succeeded`.
+- The `cert-manager-operator` and `lightspeed-operator` CSVs are still `Succeeded` when those operators were already installed.
 
 ## Grade
 

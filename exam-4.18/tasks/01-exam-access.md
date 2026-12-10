@@ -8,8 +8,8 @@ Confirm you are on the sandbox in `cluster.env`, and be able to describe how a 4
 
 - Stay on the context and API named in `cluster.env`.
 - `oc whoami` is `admin`.
-- The `rhbk` provider is still an OpenID provider.
-- Do not SSH to a workbench, do not `oc login` as `kubeadmin`, and do not delete the `kubeadmin` secret.
+- Do not SSH to a workbench and do not `oc login` as `kubeadmin` in this shell.
+- If a task tells you to remove the kubeadmin user, first confirm that another account has `cluster-admin` and that you can log in as that account. Otherwise you lose access to the cluster for the rest of the exam.
 
 On the exam diagram, the base machine SSHes to the workbench, the workbench password comes from the setup page, and the cluster password is read from a file on that workbench. That cluster is not this one.
 

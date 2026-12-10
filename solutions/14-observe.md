@@ -1,13 +1,13 @@
 # 14 — Troubleshoot, then check the console
 
-Walkthrough for the repair in [14-observe.sh](14-observe.sh) and [14-fix.yaml](14-fix.yaml). The broken starting point is [setup/14-broken-app.sh](../setup/14-broken-app.sh).
+Walkthrough for the repair in [14-observe.sh](14-observe.sh) and [14-fix.yaml](14-fix.yaml). The broken starting point is [tasks/setup/14-broken-app.sh](../tasks/setup/14-broken-app.sh).
 
 The starter deployment has two independent faults. Fixing only one of them still leaves the pod unready.
 
 ## 1. Seed the broken app
 
 ```bash
-./setup/14-broken-app.sh
+./tasks/setup/14-broken-app.sh
 ```
 
 That creates namespace `ex280-fix`, config map `ex280-app-config` with a `NOTE` key and no `MESSAGE` key, and `Deployment/ex280-app`. The container image tag is `ex280-missing-tag`, which does not exist. The container also sets env `MESSAGE` from `configMapKeyRef` key `MESSAGE`.

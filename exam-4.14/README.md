@@ -10,12 +10,11 @@ Authentication, groups, quotas, routes, secrets, Kustomize, Helm, network policy
 
 ## Safety
 
-Scripts read [cluster.env](../cluster.env) and pass `--context` on every `oc` call. They do not change `oauth/cluster`, Keycloak, cert-manager, or OpenShift Lightspeed.
+Scripts read [cluster.env](../cluster.env) and pass `--context` on every `oc` call. They do not change `oauth/cluster`, cert-manager, or OpenShift Lightspeed.
 
 - Projects and objects use the prefix `e414`.
 - Storage uses this sandbox's default class, `gp3-csi` (EBS, ReadWriteOnce).
 - Nothing in these scripts taints a node or starts a cluster upgrade.
-- `rhbk` stays in the identity provider list.
 
 When you are finished:
 

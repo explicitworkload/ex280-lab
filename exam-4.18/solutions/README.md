@@ -1,6 +1,6 @@
 # Answer keys
 
-The repository guide is [README](../../README.md). Try the task before you open these. Scripts source `lib/common.sh` from the repository root and pin `--context` from `cluster.env`. Task 02 appends `e418-htpasswd` and refuses to patch OAuth when `rhbk` is missing. Nothing here removes the default `self-provisioner` group or deletes `kubeadmin`.
+The repository guide is [README](../../README.md). Try the task before you open these. Scripts source `lib/common.sh` from the repository root and pin `--context` from `cluster.env`. Task 02 appends `e418-htpasswd` to the providers already on the cluster. Nothing here removes the default `self-provisioner` group or deletes `kubeadmin`.
 
 | Task | Walkthrough | Script |
 | --- | --- | --- |

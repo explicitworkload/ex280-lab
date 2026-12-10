@@ -271,30 +271,13 @@ def check_safety() -> None:
     who = whoami()
     G.check(who == "admin", "current context user is admin", f"whoami={who}")
 
-    rhbk = provider(ENV["PRESERVE_IDP"])
-    G.check(rhbk is not None and rhbk.get("type") == "OpenID", "rhbk OpenID provider is present")
-    if rhbk:
-        openid = rhbk.get("openID") or {}
-        G.check(rhbk.get("mappingMethod") == "claim", "rhbk mapping method is claim", f"mapping={rhbk.get('mappingMethod')}")
-        G.check(openid.get("issuer") == ENV["RHBK_ISSUER"], "rhbk issuer is unchanged")
-        G.check(openid.get("clientID") == ENV["RHBK_CLIENT_ID"], "rhbk client ID is unchanged")
-    else:
-        G.check(False, "rhbk mapping method is claim", "provider missing")
-        G.check(False, "rhbk issuer is unchanged", "provider missing")
-        G.check(False, "rhbk client ID is unchanged", "provider missing")
-
-    admin = get_named("user", "admin")
-    identities = (admin or {}).get("identities") or []
-    G.check(any(str(item).startswith("rhbk:") for item in identities), "admin still has an rhbk identity")
-
     web_pv = ENV.get("WEB_PV", "").strip()
     if web_pv:
         G.check(get_named("pv", web_pv) is not None, f"pre-existing pv {web_pv} is still present")
-    for namespace in ("keycloak", "cert-manager-operator", "openshift-lightspeed"):
+    for namespace in ("cert-manager-operator", "openshift-lightspeed"):
         G.check(get_named("namespace", namespace) is not None, f"namespace {namespace} is present")
 
     expected_csv = (
-        ("keycloak", "rhbk-operator"),
         ("cert-manager-operator", "cert-manager-operator"),
         ("openshift-lightspeed", "lightspeed-operator"),
     )
@@ -315,8 +298,30 @@ def check_safety() -> None:
     G.check(not tainted, "the only node has no taints", ", ".join(tainted))
 
 
+def check_preserved_admin_provider() -> None:
+    """Task 01 only. Empty PRESERVE_IDP means this cluster has no extra login to keep."""
+    name = ENV.get("PRESERVE_IDP", "").strip()
+    if not name:
+        return
+    item = provider(name)
+    G.check(item is not None, f"identity provider {name} is still present")
+    if not item:
+        return
+    issuer = ENV.get("RHBK_ISSUER", "").strip()
+    client_id = ENV.get("RHBK_CLIENT_ID", "").strip()
+    openid = item.get("openID") or {}
+    if issuer:
+        G.check(openid.get("issuer") == issuer, f"{name} issuer is unchanged")
+    if client_id:
+        G.check(openid.get("clientID") == client_id, f"{name} client ID is unchanged")
+    admin = get_named("user", "admin")
+    identities = (admin or {}).get("identities") or []
+    G.check(any(str(entry).startswith(f"{name}:") for entry in identities), f"admin still has a {name} identity")
+
+
 def check_01() -> None:
     G.section("01 htpasswd")
+    check_preserved_admin_provider()
     item = provider(ENV["HTPASSWD_IDP"])
     G.check(item is not None, "identity provider ex280-htpasswd exists")
     if not item:
@@ -963,7 +968,6 @@ def prefixed(kind: str, prefix: str) -> list[str]:
 def check_15() -> None:
     G.section("15 cleanup")
     G.check(provider(ENV["HTPASSWD_IDP"]) is None, "identity provider ex280-htpasswd is gone")
-    G.check(provider(ENV["PRESERVE_IDP"]) is not None, "rhbk identity provider is still present")
     G.check(get_named("secret", ENV["HTPASSWD_SECRET"], ENV["HTPASSWD_NAMESPACE"]) is None, "secret ex280-htpasswd is gone from openshift-config")
 
     lab_namespaces = prefixed("namespace", "ex280-")

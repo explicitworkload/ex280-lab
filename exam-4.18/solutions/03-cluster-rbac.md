@@ -39,7 +39,7 @@ oc adm policy remove-cluster-role-from-group self-provisioner system:authenticat
 oc delete secret kubeadmin -n kube-system
 ```
 
-The annotation stops the controller from putting the group back. Removing the group means nobody can create a project unless you add `self-provisioner` to that user. Deleting `secret/kubeadmin` removes the kubeadmin identity. On the exam you do that near the end, after you have proved another `cluster-admin` can log in. Here, `admin` comes from `rhbk`, and the secret delete is still the wrong habit to practice against a shared cluster.
+The annotation stops the controller from putting the group back. Removing the group means nobody can create a project unless you add `self-provisioner` to that user. Deleting `secret/kubeadmin` removes the kubeadmin identity. If a task tells you to remove the kubeadmin user, first confirm that another account has `cluster-admin` and that you can log in as that account. Otherwise you lose access to the cluster for the rest of the exam. On a shared cluster, leave that secret in place.
 
 ## Check
 

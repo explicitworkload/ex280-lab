@@ -10,12 +10,12 @@ Add an HTPasswd provider beside the providers that are already on the cluster. C
 - Secret `e418-htpasswd` in `openshift-config`, key `htpasswd`.
 - Users and passwords: `e418-ops` / `Ops-pass-1`, `e418-builder` / `Build-pass-1`, `e418-guest` / `Guest-pass-1`. Bcrypt hashes.
 - Identities `e418-htpasswd:<user>`.
-- Keep `rhbk`. If `ex280-htpasswd` is already in the list, keep that too. Do not replace the identity provider array with only the new provider.
+- Keep every provider already on the cluster. If `admin` signs in through `rhbk`, that entry stays; set `PRESERVE_IDP=rhbk` so the grader checks it. If `ex280-htpasswd` is already in the list, keep that too. Do not replace the identity provider array with only the new provider.
 - Log in with a throwaway kubeconfig so the admin context stays put. Restart the OAuth server so it reads the new file.
 
 ## Done when
 
-- The provider and the secret exist, the three passwords match, and each user has an identity. `rhbk` is still an OpenID provider.
+- The provider and the secret exist, the three passwords match, and each user has an identity. Every provider that was already on the cluster is still there.
 
 ## Grade
 

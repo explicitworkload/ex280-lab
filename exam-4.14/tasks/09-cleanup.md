@@ -2,7 +2,7 @@
 
 ## Scenario
 
-Delete the `e414` projects. Leave the parent `ex280` lab, `rhbk`, storage classes, and node taints as they are.
+Delete the `e414` projects. Leave the parent `ex280` lab, storage classes, and node taints as they are.
 
 ## Constraints
 

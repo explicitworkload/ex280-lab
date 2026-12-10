@@ -21,30 +21,20 @@ require_admin() {
   fi
 }
 
-require_rhbk() {
-  oclab get oauth cluster -o json | python3 -c '
-import json, os, sys
-data = json.load(sys.stdin)
-name = os.environ.get("PRESERVE_IDP", "rhbk")
-providers = (data.get("spec") or {}).get("identityProviders") or []
-match = [p for p in providers if p.get("name") == name and p.get("type") == "OpenID"]
-if not match:
-    sys.exit(name + " OpenID provider is missing; refusing to change oauth")
-'
-}
-
+# Copy the live provider list. When PRESERVE_IDP names a provider that is
+# already on the cluster, refuse a patch that would drop it. A cluster that
+# does not have that provider is left alone.
 append_htpasswd_provider() {
-  require_rhbk
   local patch
   patch="$(mktemp /tmp/ex280-oauth.XXXXXX)"
   oclab get oauth cluster -o json | python3 -c '
 import json, os, sys
 data = json.load(sys.stdin)
-keep = os.environ["PRESERVE_IDP"]
+keep = os.environ.get("PRESERVE_IDP", "").strip()
 providers = (data.get("spec") or {}).get("identityProviders") or []
 providers = [p for p in providers if p.get("name") != "ex280-htpasswd"]
-if not any(p.get("name") == keep and p.get("type") == "OpenID" for p in providers):
-    sys.exit(keep + " OpenID provider is missing; refusing to patch oauth")
+if keep and not any(p.get("name") == keep for p in providers) and any(p.get("name") == keep for p in (data.get("spec") or {}).get("identityProviders") or []):
+    sys.exit(keep + " was removed from the identity provider list; refusing to patch oauth")
 providers.append({
     "name": "ex280-htpasswd",
     "mappingMethod": "claim",
@@ -61,17 +51,16 @@ json.dump({"spec": {"identityProviders": providers}}, sys.stdout)
 }
 
 remove_htpasswd_provider() {
-  require_rhbk
   local patch
   patch="$(mktemp /tmp/ex280-oauth.XXXXXX)"
   oclab get oauth cluster -o json | python3 -c '
 import json, os, sys
 data = json.load(sys.stdin)
-keep = os.environ["PRESERVE_IDP"]
+keep = os.environ.get("PRESERVE_IDP", "").strip()
 providers = (data.get("spec") or {}).get("identityProviders") or []
 kept = [p for p in providers if p.get("name") != "ex280-htpasswd"]
-if not any(p.get("name") == keep and p.get("type") == "OpenID" for p in kept):
-    sys.exit(keep + " OpenID provider is missing; refusing to patch oauth")
+if keep and any(p.get("name") == keep for p in providers) and not any(p.get("name") == keep for p in kept):
+    sys.exit(keep + " was removed from the identity provider list; refusing to patch oauth")
 if len(kept) == len(providers):
     print("ex280-htpasswd is already absent", file=sys.stderr)
 json.dump({"spec": {"identityProviders": kept}}, sys.stdout)
@@ -95,7 +84,7 @@ if not any(p.get("name") == "ex280-htpasswd" and p.get("type") == "HTPasswd" for
 
 restart_oauth() {
   echo "Restarting oauth-openshift so it reloads the HTPasswd secret."
-  echo "Console login blips for a minute. The rhbk provider stays in the list."
+  echo "Console login blips for a minute. Providers already on the cluster stay in the list."
   oclab -n openshift-authentication rollout restart deployment/oauth-openshift >/dev/null
   oclab -n openshift-authentication rollout status deployment/oauth-openshift --timeout=300s
 }

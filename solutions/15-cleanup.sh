@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
-# Remove ex280 lab objects from the context in cluster.env. Keeps the rhbk provider.
+# Remove ex280 lab objects from the context in cluster.env. Leaves every other identity provider.
 # Usage: EX280_CLEANUP=yes ./solutions/15-cleanup.sh
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/common.sh"
 
 if [[ "${EX280_CLEANUP:-}" != "yes" ]]; then
   echo "Set EX280_CLEANUP=yes to remove ex280 lab objects from ${CLUSTER_CONTEXT}." >&2
-  echo "Provider ${PRESERVE_IDP} is kept." >&2
   exit 2
 fi
 
 require_admin
-require_rhbk
 echo "Cleaning lab objects on ${CLUSTER_CONTEXT}"
 
 provider_present=0

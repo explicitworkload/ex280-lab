@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Answer key for task 01. Appends ex280-htpasswd and keeps rhbk.
+# Answer key for task 01. Appends ex280-htpasswd and keeps any provider already on the cluster.
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/common.sh"
 

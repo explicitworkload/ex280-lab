@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only grader. Every run pins --context from cluster.env and checks rhbk first.
+# Read-only grader. Every run pins --context from cluster.env.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

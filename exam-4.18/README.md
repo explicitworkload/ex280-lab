@@ -15,7 +15,7 @@ Comparison: [4.18-vs-4.22.md](4.18-vs-4.22.md).
 Scripts read [cluster.env](../cluster.env) and pass `--context` on every `oc` call.
 
 - Objects use the prefix `e418`.
-- Task 02 appends provider `e418-htpasswd` and leaves `rhbk` in place. It does not replace the identity provider list.
+- Task 02 appends provider `e418-htpasswd` to the providers already on the cluster. It does not replace the identity provider list. If `admin` signs in through `rhbk`, set `PRESERVE_IDP=rhbk`.
 - `kubeadmin` is not deleted. The default `self-provisioner` group is not removed.
 - Nothing starts an upgrade, drains a node, or taints a node.
 
@@ -33,7 +33,7 @@ Work as `admin`. Each task states the goal and the end state. After you try it, 
 | Task | File | Skill |
 | --- | --- | --- |
 | 01 | [tasks/01-exam-access.md](tasks/01-exam-access.md) | Exam workbench login versus this sandbox |
-| 02 | [tasks/02-htpasswd.md](tasks/02-htpasswd.md) | HTPasswd provider beside `rhbk` |
+| 02 | [tasks/02-htpasswd.md](tasks/02-htpasswd.md) | HTPasswd provider beside the existing logins |
 | 03 | [tasks/03-cluster-rbac.md](tasks/03-cluster-rbac.md) | Cluster-admin and self-provisioner |
 | 04 | [tasks/04-project-rbac.md](tasks/04-project-rbac.md) | Project `view` and `edit` for users |
 | 05 | [tasks/05-groups.md](tasks/05-groups.md) | Groups across two projects |

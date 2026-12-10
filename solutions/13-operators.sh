@@ -40,7 +40,7 @@ uninstall_operator() {
     oclab delete operatorgroup ex280-operators -n ex280-operators --ignore-not-found
   fi
   oclab delete namespace ex280-operators --ignore-not-found --wait=true --timeout=180s
-  echo "grafana-operator removed; Keycloak, cert-manager, and Lightspeed were not changed"
+  echo "grafana-operator removed; operators that were already installed were not changed"
 }
 
 case "${1:-}" in
