@@ -36,13 +36,13 @@ Product docs:
 
 ## How to run a task
 
-1. Point [cluster.env](cluster.env) at the cluster you will keep for the session. Every grader and answer-key script reads that file and passes `--context` on every `oc` call.
+1. Copy [cluster.env.sample](cluster.env.sample) to `cluster.env` and point it at the cluster you will keep for the session. Every grader and answer-key script reads `cluster.env` and passes `--context` on every `oc` call. `cluster.env` stays on your machine.
 2. Open one task file. It states the goal and the end state.
 3. Do the work on the cluster. Use the docs for your version, `oc explain`, and `oc <command> -h`.
 4. Grade that one task.
 5. Open the matching file under `solutions/` after you have tried it. Each walkthrough explains the steps. The shell script beside it is the same procedure.
 
-The file already in this checkout names one sandbox. If that cluster is not yours, change `CLUSTER_CONTEXT`, `API`, and `APPS_DOMAIN` before you run anything. `CLUSTER_CONTEXT` has to be a context name that `oc config get-contexts` already lists. `PRESERVE_IDP` is the OpenID provider the HTPasswd tasks must leave in place. On this checkout that name is `rhbk`. On your own cluster, set it to the provider your admin login uses. Replacing the identity provider list with only HTPasswd can lock you out.
+Set `CLUSTER_CONTEXT`, `API`, and `APPS_DOMAIN` to your cluster. `CLUSTER_CONTEXT` has to be a context name that `oc config get-contexts` already lists. `PRESERVE_IDP` is the OpenID provider the HTPasswd tasks must leave in place. The sample uses `rhbk`. On your own cluster, set it to the provider your admin login uses. Replacing the identity provider list with only HTPasswd can lock you out.
 
 Confirm the context before the first task:
 
@@ -106,7 +106,7 @@ On a shared cluster, leave these alone:
 | Path | What it is |
 | --- | --- |
 | [README.md](README.md) | This guide. Start here. |
-| [cluster.env](cluster.env) | Context, API, apps domain, the provider to preserve, and the parent-lab names. |
+| [cluster.env.sample](cluster.env.sample) | Template for `cluster.env`. Copy it and fill in your cluster. `cluster.env` is not committed. |
 | [tasks/](tasks/01-htpasswd.md) | 4.22 prompts, tasks 01–15. |
 | [solutions/](solutions/README.md) | Walkthroughs and scripts for `tasks/`. |
 | [verify/](verify/check.sh) | Read-only grader for `tasks/`. |
