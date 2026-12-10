@@ -1,6 +1,6 @@
 # 21 — Persistent claim on the default storage class
 
-This was on the EX280 4.14 blueprint as "provision persistent storage volumes" and "use storage classes." It is not on the 4.18 or 4.22 lists. The same drill lives in [exam-414 task 05](../../exam-414/tasks/05-storage.md).
+This was on the EX280 4.14 blueprint as "provision persistent storage volumes" and "use storage classes." It is not on the 4.18 or 4.22 lists. The same drill lives in [exam-4.14 task 05](../../exam-4.14/tasks/05-storage.md).
 
 ## Scenario
 

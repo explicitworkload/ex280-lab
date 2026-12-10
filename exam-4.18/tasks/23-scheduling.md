@@ -1,6 +1,6 @@
 # 23 — Placement and a toleration
 
-Taints and pod placement were not named on the published 4.14, 4.18, or 4.22 objective lists. They show up in the 4.14 course notes and in [exam-414 task 07](../../exam-414/tasks/07-scheduling.md). This task is included so the 4.14 set is not missing from this folder.
+Taints and pod placement were not named on the published 4.14, 4.18, or 4.22 objective lists. They show up in the 4.14 course notes and in [exam-4.14 task 07](../../exam-4.14/tasks/07-scheduling.md). This task is included so the 4.14 set is not missing from this folder.
 
 ## Scenario
 

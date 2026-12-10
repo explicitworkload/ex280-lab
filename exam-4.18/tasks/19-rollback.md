@@ -1,6 +1,6 @@
 # 19 — Roll back a failed deployment
 
-This was on the EX280 4.14 blueprint as "roll back failed deployments." The 4.18 and 4.22 lists still say "update application deployments," which task 10 covers, but they dropped the explicit rollback bullet. The same drill lives in [exam-414 task 03](../../exam-414/tasks/03-rollback.md).
+This was on the EX280 4.14 blueprint as "roll back failed deployments." The 4.18 and 4.22 lists still say "update application deployments," which task 10 covers, but they dropped the explicit rollback bullet. The same drill lives in [exam-4.14 task 03](../../exam-4.14/tasks/03-rollback.md).
 
 ## Scenario
 

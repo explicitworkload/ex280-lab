@@ -1,6 +1,6 @@
 # 17 — Health probes
 
-This was on the EX280 4.14 blueprint, under "configure applications for reliability." It is not on the 4.18 or 4.22 objective lists. The same drill lives in [exam-414 task 01](../../exam-414/tasks/01-probes.md). Names here use the `e418` prefix so this set cleans up with task 25.
+This was on the EX280 4.14 blueprint, under "configure applications for reliability." It is not on the 4.18 or 4.22 objective lists. The same drill lives in [exam-4.14 task 01](../../exam-4.14/tasks/01-probes.md). Names here use the `e418` prefix so this set cleans up with task 25.
 
 ## Scenario
 

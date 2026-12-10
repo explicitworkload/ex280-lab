@@ -1,6 +1,6 @@
 # 23 — Placement and a toleration
 
-Taints and placement were not on the published 4.14, 4.18, or 4.22 objective lists. They are in the 4.14 course notes and in exam-414 task 07, so this task is here to keep that drill. Walkthrough for [23-scheduling.sh](23-scheduling.sh) and [23-place.yaml](23-place.yaml).
+Taints and placement were not on the published 4.14, 4.18, or 4.22 objective lists. They are in the 4.14 course notes and in exam-4.14 task 07, so this task is here to keep that drill. Walkthrough for [23-scheduling.sh](23-scheduling.sh) and [23-place.yaml](23-place.yaml).
 
 Required node affinity keeps the pod off control-plane nodes and off the GPU worker. The toleration matches a taint this lab never adds. Do not run `oc adm taint`.
 

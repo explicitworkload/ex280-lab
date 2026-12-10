@@ -1,6 +1,6 @@
 # Answer keys
 
-Try the task before you open these. Each walkthrough explains the steps. The matching shell script is the same procedure, pinned to the context in `cluster.env`, and it refuses to patch `oauth/cluster` when the `rhbk` provider is missing.
+The repository guide is [README](../README.md). Try the task before you open these. Each walkthrough explains the steps. The matching shell script is the same procedure, pinned to the context in `cluster.env`, and it refuses to patch `oauth/cluster` when the `rhbk` provider is missing.
 
 | Task | Walkthrough | Script |
 | --- | --- | --- |

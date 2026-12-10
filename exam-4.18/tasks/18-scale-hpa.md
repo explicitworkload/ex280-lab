@@ -1,6 +1,6 @@
 # 18 — Requests, manual scale, and autoscaling
 
-This was on the EX280 4.14 blueprint, under "reserve and limit application compute capacity" and "scale applications to meet increased demand." It is not a separate 4.18 or 4.22 objective. Project quotas remain, and task 10 already scales a deployment to two replicas. Horizontal pod autoscaling was not named on either later blueprint. The same drill lives in [exam-414 task 02](../../exam-414/tasks/02-scale-hpa.md).
+This was on the EX280 4.14 blueprint, under "reserve and limit application compute capacity" and "scale applications to meet increased demand." It is not a separate 4.18 or 4.22 objective. Project quotas remain, and task 10 already scales a deployment to two replicas. Horizontal pod autoscaling was not named on either later blueprint. The same drill lives in [exam-4.14 task 02](../../exam-4.14/tasks/02-scale-hpa.md).
 
 ## Scenario
 

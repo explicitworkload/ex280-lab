@@ -1,6 +1,6 @@
 # 20 — Image stream and trigger
 
-This was on the EX280 4.14 blueprint as "manage image streams" and "use triggers to manage images." 4.18 and 4.22 keep "identify images using tags and digests" and drop image streams and image-change triggers. The same drill lives in [exam-414 task 04](../../exam-414/tasks/04-imagestream.md).
+This was on the EX280 4.14 blueprint as "manage image streams" and "use triggers to manage images." 4.18 and 4.22 keep "identify images using tags and digests" and drop image streams and image-change triggers. The same drill lives in [exam-4.14 task 04](../../exam-4.14/tasks/04-imagestream.md).
 
 ## Scenario
 

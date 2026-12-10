@@ -1,6 +1,6 @@
 # 24 — Read the version and deprecated API use
 
-This was on the EX280 4.14 blueprint as "update an OpenShift cluster" and "identify deprecated Kubernetes API usage." Those bullets were removed for 4.18 and 4.22. Do not start an upgrade. The same read-only drill lives in [exam-414 task 08](../../exam-414/tasks/08-cluster-inspect.md).
+This was on the EX280 4.14 blueprint as "update an OpenShift cluster" and "identify deprecated Kubernetes API usage." Those bullets were removed for 4.18 and 4.22. Do not start an upgrade. The same read-only drill lives in [exam-4.14 task 08](../../exam-4.14/tasks/08-cluster-inspect.md).
 
 ## Scenario
 

@@ -1,10 +1,12 @@
 # EX280 4.18 practice
 
+Start with the repository guide: [README](../README.md). It says which folder matches the version on your exam.
+
 Original drills for the published EX280 4.18 objectives. These are not exam items. A reconstructed 4.18 paper was used only as a topic list. Its usernames, passwords, and answer steps are not in this folder.
 
 The published 4.18 and 4.22 objective lists are the same skills. This folder is a full practice set for that list, with its own `e418` names. The parent `tasks/` directory is the same skills again for the 4.22 sandbox lab.
 
-Tasks 17–24 were on the 4.14 blueprint (or, for placement, in the 4.14 course notes) and are not 4.18 or 4.22 objectives. They are appended here so this folder is not missing the [exam-414](../exam-414/README.md) drills. Each of those tasks says so at the top.
+Tasks 17–24 were on the 4.14 blueprint (or, for placement, in the 4.14 course notes) and are not 4.18 or 4.22 objectives. They are appended here so this folder is not missing the [exam-4.14](../exam-4.14/README.md) drills. Each of those tasks says so at the top.
 
 Comparison: [4.18-vs-4.22.md](4.18-vs-4.22.md).
 

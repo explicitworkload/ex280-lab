@@ -1,6 +1,6 @@
 # 22 — StatefulSet with its own volume
 
-This was on the EX280 4.14 blueprint as "manage non-shared storage with stateful sets." It is not on the 4.18 or 4.22 lists. The same drill lives in [exam-414 task 06](../../exam-414/tasks/06-statefulset.md).
+This was on the EX280 4.14 blueprint as "manage non-shared storage with stateful sets." It is not on the 4.18 or 4.22 lists. The same drill lives in [exam-4.14 task 06](../../exam-4.14/tasks/06-statefulset.md).
 
 ## Scenario
 
