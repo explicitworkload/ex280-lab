@@ -1,20 +1,32 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ex280-db
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ex280-check
+  labels:
+    ex280.lab/network: clients
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ex280-api
-  namespace: ex280-net
+  name: ex280-db
+  namespace: ex280-db
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: ex280-api
+      app: ex280-db
   template:
     metadata:
       labels:
-        app: ex280-api
+        app: ex280-db
     spec:
       containers:
-      - name: api
+      - name: db
         image: quay.io/openshift/origin-hello-openshift:latest
         imagePullPolicy: IfNotPresent
         ports:
@@ -31,11 +43,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: ex280-api
-  namespace: ex280-net
+  name: ex280-db
+  namespace: ex280-db
 spec:
   selector:
-    app: ex280-api
+    app: ex280-db
   ports:
   - name: http
     port: 8080
@@ -45,7 +57,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ex280-client-allow
-  namespace: ex280-net
+  namespace: ex280-check
 spec:
   replicas: 1
   selector:
@@ -75,7 +87,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ex280-client-deny
-  namespace: ex280-net
+  namespace: ex280-check
 spec:
   replicas: 1
   selector:
@@ -104,17 +116,20 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: ex280-api-allow
-  namespace: ex280-net
+  name: ex280-db-allow
+  namespace: ex280-db
 spec:
   podSelector:
     matchLabels:
-      app: ex280-api
+      app: ex280-db
   policyTypes:
   - Ingress
   ingress:
   - from:
-    - podSelector:
+    - namespaceSelector:
+        matchLabels:
+          ex280.lab/network: clients
+      podSelector:
         matchLabels:
           access: allow
     ports:

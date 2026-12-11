@@ -10,11 +10,11 @@ The practice window is over. Remove everything this lab added and leave the plat
 - Remove `ex280-htpasswd` from the identity provider list by editing the live list. Leave every other provider as it is.
 - Delete secret `ex280-htpasswd` from `openshift-config`.
 - Delete users, identities, and groups whose names start with `ex280-`. That includes `ex280-deva`, `ex280-devb`, `ex280-lead`, `ex280-temp`, `ex280-developers`, and `ex280-leads`.
-- Delete every namespace whose name starts with `ex280-`, including `ex280-shop`, `ex280-helm`, `ex280-net`, `ex280-tcp`, `ex280-secure`, `ex280-jobs`, `ex280-operators`, and `ex280-fix`. Deleting `ex280-tcp` also deletes its LoadBalancer service.
+- Delete every namespace whose name starts with `ex280-`, including `ex280-shop`, `ex280-helm`, `ex280-db`, `ex280-check`, `ex280-tcp`, `ex280-secure`, `ex280-jobs`, and `ex280-fix`. Deleting `ex280-tcp` also deletes its LoadBalancer service.
 - Delete `ClusterResourceQuota` objects whose names start with `ex280-`.
 - If `project.config.openshift.io/cluster` points at template `ex280-project-request`, clear that pointer and delete the template from `openshift-config`.
 - Remove cluster role binding subjects for `ex280-` users and for service accounts in `ex280-` namespaces. That includes the `anyuid` grant for `system:serviceaccount:ex280-secure:ex280-worker`, and the OpenShift Pipelines subject `pipeline` in `ex280-shop`.
-- If subscription `grafana-operator` is still installed, delete the subscription, its CSV, and its operator group. Leave CRDs alone. The Loki CRDs under `loki.grafana.com` belong to the cluster, not this lab.
+- If this lab installed the File Integrity Operator, delete its subscription, CSV, and operator group in `openshift-file-integrity`, then delete that namespace. Leave CRDs alone. Skip this step when that operator was already installed for another reason.
 - User `admin` stays. Leave any operator that was already installed. The grader does not require cert-manager or OpenShift Lightspeed.
 
 ## Done when

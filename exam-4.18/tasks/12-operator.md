@@ -2,7 +2,7 @@
 
 ## Scenario
 
-Install grafana-operator into its own namespace so the install does not take over the cluster, and so it stays clear of an `ex280-operators` install from the parent lab.
+Install grafana-operator into its own namespace so the install does not take over the cluster. The parent lab installs the File Integrity Operator in `openshift-file-integrity`, which is a different package.
 
 ## Constraints
 

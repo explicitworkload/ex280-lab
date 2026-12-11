@@ -66,6 +66,7 @@ Edit `project-request.yaml`:
       ex280.lab/managed: "true"
 ```
 - Add a `ResourceQuota` named `ex280-default-quota` in `${PROJECT_NAME}` with pods `20`, requests.cpu `2`, requests.memory `4Gi`, limits.cpu `4`, limits.memory `8Gi`.
+- Add a `LimitRange` named `ex280-default-limits` in `${PROJECT_NAME}`, type `Container`, with the same max, min, default, and defaultRequest as `ex280-shop-limits`. New projects then size containers the same way the shop project does.
 - Do not put `ex280.lab/quota-group` on this template. That label belongs only on `ex280-shop`, which is the next step.
 
 Apply the edited file, then point the cluster at the new name:

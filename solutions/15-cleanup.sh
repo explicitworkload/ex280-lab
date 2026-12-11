@@ -21,14 +21,15 @@ if oclab get secret ex280-htpasswd -n openshift-config >/dev/null 2>&1; then
   secret_present=1
 fi
 
-if oclab get namespace ex280-operators >/dev/null 2>&1; then
-  oclab delete subscription grafana-operator -n ex280-operators --ignore-not-found
+if oclab get namespace openshift-file-integrity >/dev/null 2>&1; then
+  oclab delete subscription file-integrity-operator -n openshift-file-integrity --ignore-not-found
   while read -r name; do
     case "${name}" in
-      grafana-operator*) oclab delete csv "${name}" -n ex280-operators --ignore-not-found ;;
+      file-integrity-operator*) oclab delete csv "${name}" -n openshift-file-integrity --ignore-not-found ;;
     esac
-  done < <(oclab get csv -n ex280-operators -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true)
-  oclab delete operatorgroup ex280-operators -n ex280-operators --ignore-not-found
+  done < <(oclab get csv -n openshift-file-integrity -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true)
+  oclab delete operatorgroup file-integrity-operator -n openshift-file-integrity --ignore-not-found
+  oclab delete namespace openshift-file-integrity --ignore-not-found --wait=true --timeout=180s
 fi
 
 if command -v helm >/dev/null 2>&1 && oclab get namespace ex280-helm >/dev/null 2>&1; then

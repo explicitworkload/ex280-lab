@@ -486,12 +486,27 @@ def check_03() -> None:
         default_quota = next((item for item in objects if item.get("kind") == "ResourceQuota" and (item.get("metadata") or {}).get("name") == "ex280-default-quota"), None)
         quota_ok, quota_detail = hard_matches(((default_quota or {}).get("spec") or {}).get("hard"), TEMPLATE_QUOTA)
         G.check(default_quota is not None and quota_ok, "project template includes resourcequota ex280-default-quota", quota_detail)
+        default_limit = next((item for item in objects if isinstance(item, dict) and item.get("kind") == "LimitRange" and (item.get("metadata") or {}).get("name") == "ex280-default-limits"), None)
+        template_container = None
+        for item in ((default_limit or {}).get("spec") or {}).get("limits") or []:
+            if isinstance(item, dict) and item.get("type") == "Container":
+                template_container = item
+        template_limit_ok = template_container is not None
+        template_limit_detail = [] if template_limit_ok else ["no Container limit"]
+        if template_container is not None:
+            for field, expected in LIMITS.items():
+                matched, detail = hard_matches(template_container.get(field) or {}, expected)
+                if not matched:
+                    template_limit_ok = False
+                    template_limit_detail.append(f"{field}: {detail}")
+        G.check(template_limit_ok, "project template includes limitrange ex280-default-limits", "; ".join(template_limit_detail))
     else:
         for message in (
             "project template declares the five project parameters",
             "project template labels new projects ex280.lab/managed=true",
             "project template grants admin to ${PROJECT_ADMIN_USER}",
             "project template includes resourcequota ex280-default-quota",
+            "project template includes limitrange ex280-default-limits",
         ):
             G.check(False, message, "template missing")
 
@@ -708,35 +723,36 @@ def check_08() -> None:
 def policy_ok(policy: dict) -> bool:
     spec = policy.get("spec") or {}
     selector = (spec.get("podSelector") or {}).get("matchLabels") or {}
-    if selector.get("app") != "ex280-api":
+    if selector.get("app") != "ex280-db":
         return False
     if "Ingress" not in (spec.get("policyTypes") or []):
         return False
     for rule in spec.get("ingress") or []:
         port_ok = any(port_number(item.get("port")) == 8080 for item in rule.get("ports") or [])
-        label_ok = False
+        combined = False
         for source in rule.get("from") or []:
-            labels = ((source.get("podSelector") or {}).get("matchLabels") or {})
-            if labels.get("access") == "allow":
-                label_ok = True
-        if port_ok and label_ok:
+            ns_labels = ((source.get("namespaceSelector") or {}).get("matchLabels") or {})
+            pod_labels = ((source.get("podSelector") or {}).get("matchLabels") or {})
+            if ns_labels.get("ex280.lab/network") == "clients" and pod_labels.get("access") == "allow":
+                combined = True
+        if port_ok and combined:
             return True
     return False
 
 
-def tcp_open(deploy: str) -> bool:
+def tcp_open(namespace: str, deploy: str, host: str) -> bool:
     cmd = [
         "oc",
         "--context",
         CTX,
         "exec",
         "-n",
-        "ex280-net",
+        namespace,
         f"deploy/{deploy}",
         "--",
         "/bin/bash",
         "-c",
-        "timeout 5 /bin/bash -c 'echo >/dev/tcp/ex280-api/8080'",
+        f"timeout 5 /bin/bash -c 'echo >/dev/tcp/{host}/8080'",
     ]
     try:
         result = run(cmd, timeout=25)
@@ -745,13 +761,23 @@ def tcp_open(deploy: str) -> bool:
     return result.returncode == 0
 
 
+def service_port_8080(service: dict | None) -> bool:
+    ports = ((service or {}).get("spec") or {}).get("ports") or []
+    for item in ports:
+        if port_number(item.get("port")) != 8080:
+            continue
+        target = item.get("targetPort")
+        if target in (None, "") or port_number(target) == 8080:
+            return True
+    return False
+
+
 def check_09() -> None:
     G.section("09 network policy")
-    namespace = "ex280-net"
-    api_ready, api = deployment_ready(namespace, "ex280-api")
-    allow_ready, allow = deployment_ready(namespace, "ex280-client-allow")
-    deny_ready, deny = deployment_ready(namespace, "ex280-client-deny")
-    G.check(api_ready, "deployment ex280-api is available")
+    db_ready, db = deployment_ready("ex280-db", "ex280-db")
+    allow_ready, allow = deployment_ready("ex280-check", "ex280-client-allow")
+    deny_ready, deny = deployment_ready("ex280-check", "ex280-client-deny")
+    G.check(db_ready, "deployment ex280-db is available")
     G.check(allow_ready, "deployment ex280-client-allow is available")
     G.check(deny_ready, "deployment ex280-client-deny is available")
 
@@ -760,27 +786,30 @@ def check_09() -> None:
             return {}
         return (dep["spec"]["template"].get("metadata") or {}).get("labels") or {}
 
-    api_labels = labels_of(api)
+    db_labels = labels_of(db)
     allow_labels = labels_of(allow)
     deny_labels = labels_of(deny)
-    G.check(api_labels.get("app") == "ex280-api", "ex280-api pods are labeled app=ex280-api")
+    check_ns = get_named("namespace", "ex280-check")
+    check_labels = ((check_ns or {}).get("metadata") or {}).get("labels") or {}
+    G.check(db_labels.get("app") == "ex280-db", "ex280-db pods are labeled app=ex280-db")
+    G.check(check_labels.get("ex280.lab/network") == "clients", "namespace ex280-check is labeled ex280.lab/network=clients")
     G.check(allow_labels.get("app") == "ex280-client" and allow_labels.get("access") == "allow", "allow client is labeled access=allow")
     G.check(deny_labels.get("app") == "ex280-client" and deny_labels.get("access") == "deny", "deny client is labeled access=deny")
 
-    service = get_named("service", "ex280-api", namespace)
+    service = get_named("service", "ex280-db", "ex280-db")
     selector = ((service or {}).get("spec") or {}).get("selector") or {}
-    ports = ((service or {}).get("spec") or {}).get("ports") or []
-    G.check(selector.get("app") == "ex280-api" and any(port_number(item.get("port")) == 8080 for item in ports), "service ex280-api targets the api pods on 8080")
+    G.check(selector.get("app") == "ex280-db" and service_port_8080(service), "service ex280-db targets the database pods on 8080")
 
-    policy = get_named("networkpolicy", "ex280-api-allow", namespace)
-    G.check(policy is not None and policy_ok(policy or {}), "networkpolicy ex280-api-allow allows access=allow on TCP 8080")
+    policy = get_named("networkpolicy", "ex280-db-allow", "ex280-db")
+    G.check(policy is not None and policy_ok(policy or {}), "networkpolicy ex280-db-allow allows the labeled client namespace on TCP 8080")
 
-    if api_ready and allow_ready and deny_ready:
-        G.check(tcp_open("ex280-client-allow"), "allow client can open TCP 8080 to ex280-api")
-        G.check(not tcp_open("ex280-client-deny"), "deny client cannot open TCP 8080 to ex280-api")
+    host = "ex280-db.ex280-db.svc"
+    if db_ready and allow_ready and deny_ready:
+        G.check(tcp_open("ex280-check", "ex280-client-allow", host), "allow client can open TCP 8080 to ex280-db")
+        G.check(not tcp_open("ex280-check", "ex280-client-deny", host), "deny client cannot open TCP 8080 to ex280-db")
     else:
-        G.check(False, "allow client can open TCP 8080 to ex280-api", "pods are not ready")
-        G.check(False, "deny client cannot open TCP 8080 to ex280-api", "pods are not ready")
+        G.check(False, "allow client can open TCP 8080 to ex280-db", "pods are not ready")
+        G.check(False, "deny client cannot open TCP 8080 to ex280-db", "pods are not ready")
 
 
 def check_10() -> None:
@@ -870,10 +899,6 @@ def check_11() -> None:
 def check_12() -> None:
     G.section("12 jobs")
     namespace = "ex280-jobs"
-    job = get_named("job", "ex280-once", namespace)
-    succeeded = int(((job or {}).get("status") or {}).get("succeeded") or 0)
-    G.check(succeeded >= 1, "job ex280-once succeeded", f"succeeded={succeeded}")
-
     cron = get_named("cronjob", "ex280-tick", namespace)
     schedule = ((cron or {}).get("spec") or {}).get("schedule")
     G.check(schedule == "*/1 * * * *", "cronjob ex280-tick schedule is */1 * * * *", f"schedule={schedule!r}")
@@ -887,45 +912,37 @@ def check_12() -> None:
     G.check(owned or bool(last), "cronjob ex280-tick has a successful run", "wait for the next minute and grade task 12 again" if cron else "cronjob missing")
 
 
-def grafana_subscriptions() -> list[dict]:
-    found = []
-    for item in get_items("subscriptions.operators.coreos.com", all_namespaces=True):
-        if item["metadata"]["name"] == "grafana-operator":
-            found.append(item)
-    return found
+def file_integrity_present() -> bool:
+    namespace = "openshift-file-integrity"
+    if get_named("namespace", namespace) is not None:
+        return True
+    return get_named("subscription", "file-integrity-operator", namespace) is not None
 
 
 def check_13() -> None:
     G.section("13 operators")
-    present = get_named("namespace", "ex280-operators") is not None
-    subs = grafana_subscriptions()
-    G.check(not present, "namespace ex280-operators is absent")
-    G.check(not subs, "no grafana-operator subscription remains", f"found={len(subs)}")
-    if not present and not subs:
-        print("        This also passes before you install. Grade 13-installed while the CSV is Succeeded.")
-
-
-def check_13_installed() -> None:
-    G.section("13 installed")
-    namespace = "ex280-operators"
-    G.check(get_named("namespace", namespace) is not None, "namespace ex280-operators exists")
-    group = get_named("operatorgroup", "ex280-operators", namespace)
+    namespace = "openshift-file-integrity"
+    ns = get_named("namespace", namespace)
+    labels = ((ns or {}).get("metadata") or {}).get("labels") or {}
+    G.check(labels.get("openshift.io/cluster-monitoring") in ("true", True), "openshift-file-integrity is labeled for cluster monitoring")
+    G.check(labels.get("pod-security.kubernetes.io/enforce") == "privileged", "openshift-file-integrity allows privileged pods")
+    group = get_named("operatorgroup", "file-integrity-operator", namespace)
     targets = ((group or {}).get("spec") or {}).get("targetNamespaces") or []
-    G.check(namespace in targets, "operatorgroup targets ex280-operators")
-    sub = get_named("subscription", "grafana-operator", namespace)
+    G.check(namespace in targets, "operatorgroup targets openshift-file-integrity")
+    sub = get_named("subscription", "file-integrity-operator", namespace)
     spec = (sub or {}).get("spec") or {}
     G.check(
-        spec.get("channel") == "v5" and spec.get("name") == "grafana-operator" and spec.get("source") == "community-operators" and spec.get("sourceNamespace") == "openshift-marketplace",
-        "subscription grafana-operator uses community-operators channel v5",
+        spec.get("channel") == "stable" and spec.get("name") == "file-integrity-operator" and spec.get("source") == "redhat-operators" and spec.get("sourceNamespace") == "openshift-marketplace",
+        "subscription file-integrity-operator uses redhat-operators channel stable",
         f"channel={spec.get('channel')} source={spec.get('source')}",
     )
     phase = None
     for item in get_items("csv", namespace):
-        if item["metadata"]["name"].startswith("grafana-operator"):
+        if item["metadata"]["name"].startswith("file-integrity-operator"):
             phase = (item.get("status") or {}).get("phase")
             if phase == "Succeeded":
                 break
-    G.check(phase == "Succeeded", "grafana-operator CSV is Succeeded", f"phase={phase}")
+    G.check(phase == "Succeeded", "file-integrity-operator CSV is Succeeded", f"phase={phase}")
 
 
 def check_14() -> None:
@@ -941,12 +958,34 @@ def check_14() -> None:
     config = get_named("configmap", "ex280-app-config", namespace)
     message = ((config or {}).get("data") or {}).get("MESSAGE")
     G.check(message == "repaired", "configmap ex280-app-config MESSAGE=repaired", f"MESSAGE={message!r}")
-    if not dep:
+    if dep:
+        env = env_by_name(container(dep))
+        ref = ((env.get("MESSAGE") or {}).get("valueFrom") or {}).get("configMapKeyRef") or {}
+        G.check(ref.get("name") == "ex280-app-config" and ref.get("key") == "MESSAGE", "deployment reads MESSAGE from ex280-app-config")
+    else:
         G.check(False, "deployment reads MESSAGE from ex280-app-config", "deployment missing")
-        return
-    env = env_by_name(container(dep))
-    ref = ((env.get("MESSAGE") or {}).get("valueFrom") or {}).get("configMapKeyRef") or {}
-    G.check(ref.get("name") == "ex280-app-config" and ref.get("key") == "MESSAGE", "deployment reads MESSAGE from ex280-app-config")
+
+    space_ready, space = deployment_ready(namespace, "ex280-app-space")
+    space_image = container(space).get("image") if space else ""
+    G.check(
+        space_ready and space_image == "quay.io/openshift/origin-hello-openshift:latest",
+        "deployment ex280-app-space image has no extra whitespace",
+        repr(space_image),
+    )
+
+    scc_ready, scc = deployment_ready(namespace, "ex280-app-scc")
+    scc_uid = None
+    scc_sa = None
+    if scc:
+        pod_spec = scc["spec"]["template"]["spec"]
+        scc_sa = pod_spec.get("serviceAccountName")
+        security = container(scc).get("securityContext") or {}
+        scc_uid = security.get("runAsUser", (pod_spec.get("securityContext") or {}).get("runAsUser"))
+    G.check(
+        scc_ready and scc_sa == "ex280-fix-runner" and scc_uid == 1000 and sa_has_anyuid(namespace, "ex280-fix-runner"),
+        "deployment ex280-app-scc runs as uid 1000 on ex280-fix-runner",
+        f"uid={scc_uid} sa={scc_sa}",
+    )
 
 
 def prefixed(kind: str, prefix: str) -> list[str]:
@@ -985,7 +1024,7 @@ def check_15() -> None:
             if name.startswith("ex280-") or name.startswith("system:serviceaccount:ex280-") or namespace.startswith("ex280-"):
                 scc_hits.append(f"{binding['metadata']['name']}:{name}")
     G.check(not scc_hits, "no cluster role bindings still grant ex280 users or service accounts", ", ".join(scc_hits))
-    G.check(not grafana_subscriptions(), "grafana-operator subscription is gone")
+    G.check(not file_integrity_present(), "file-integrity-operator install is gone")
 
 
 CHECKS = {
@@ -1002,14 +1041,13 @@ CHECKS = {
     "11": check_11,
     "12": check_12,
     "13": check_13,
-    "13-installed": check_13_installed,
     "14": check_14,
     "15": check_15,
 }
 
 
 def normalize(task: str) -> str:
-    if task in ("13-installed", "safety", "all"):
+    if task in ("safety", "all"):
         return task
     if task.isdigit():
         return f"{int(task):02d}"
@@ -1029,7 +1067,7 @@ def main(argv: list[str]) -> int:
         selftest()
         return 0
     if argv and argv[0] in ("-h", "--help"):
-        print("usage: ./verify/check.sh [safety|01|...|15|13-installed|all]")
+        print("usage: ./verify/check.sh [safety|01|...|15|all]")
         return 0
     requested = [normalize(item) for item in argv] or ["all"]
     unknown = [item for item in requested if item not in CHECKS and item not in ("safety", "all")]
@@ -1041,7 +1079,7 @@ def main(argv: list[str]) -> int:
     check_safety()
     tasks = list(CHECKS) if "all" in requested else [item for item in requested if item != "safety"]
     if "all" in requested:
-        tasks = [item for item in tasks if item not in ("13-installed", "15")]
+        tasks = [item for item in tasks if item != "15"]
     for task in tasks:
         CHECKS[task]()
     print(f"\n{G.passed} passed, {G.failed} failed")

@@ -15,7 +15,7 @@ Wait until the CSV phase is `Succeeded`, then:
 ./exam-4.18/verify/check.sh 12-installed
 ```
 
-Delete the subscription before the CSV when you remove it. Task 25 does that and does not delete CustomResourceDefinitions. A second grafana-operator subscription on a cluster that already has one, including the parent lab's `ex280-operators`, can be rejected. Use one install at a time.
+Delete the subscription before the CSV when you remove it. Task 25 does that and does not delete CustomResourceDefinitions. A second grafana-operator subscription on a cluster that already has one can be rejected. Use one install at a time. The parent lab's operator is file-integrity-operator, not this package.
 
 ## Check
 

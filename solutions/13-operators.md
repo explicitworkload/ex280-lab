@@ -1,54 +1,31 @@
-# 13 — Install an operator, then remove it
+# 13 — File Integrity Operator and cluster monitoring
 
 Walkthrough for [13-operators.sh](13-operators.sh) and [13-operator.yaml](13-operator.yaml).
 
-Operator Lifecycle Manager installs an operator from a `Subscription`. This catalog entry, `grafana-operator` on channel `v5` from `community-operators`, supports `OwnNamespace`, so it can be installed into one namespace and removed afterward. Operators that were already installed are left alone.
+The File Integrity Operator is installed from `redhat-operators` into `openshift-file-integrity`. The namespace label `openshift.io/cluster-monitoring=true` is what opts that namespace into the cluster monitoring stack. Without it, the operator's metrics are not scraped by cluster monitoring.
 
-## 1. Namespace, operator group, and subscription
+On 4.22 the namespace also needs `pod-security.kubernetes.io/enforce=privileged`. The operator's daemon set is privileged.
+
+This task does not ask you to remove the operator. [15-cleanup.sh](15-cleanup.sh) deletes this install, including the namespace, and leaves other operators alone. It also leaves the operator CRDs in place.
+
+## Install
 
 ```bash
 ./solutions/13-operators.sh install
 ```
 
-The manifest creates three objects:
+The manifest creates:
 
-- `Namespace/ex280-operators`. A Namespace object skips the task 03 project quota, which is too small for an operator install.
-- `OperatorGroup/ex280-operators` with `targetNamespaces: [ex280-operators]`. The operator group tells OLM which namespaces this installation watches. Listing the operator's own namespace selects the `OwnNamespace` install mode.
-- `Subscription/grafana-operator` with `channel: v5`, `name: grafana-operator`, `source: community-operators`, `sourceNamespace: openshift-marketplace`, and `installPlanApproval: Automatic`.
+- Namespace `openshift-file-integrity` with the two labels.
+- `OperatorGroup/file-integrity-operator` targeting that namespace.
+- `Subscription/file-integrity-operator` with channel `stable`, package `file-integrity-operator`, source `redhat-operators`, and `installPlanApproval: Automatic`.
 
-Automatic approval creates an InstallPlan and then a ClusterServiceVersion. The script polls for up to 10 minutes:
-
-```bash
-oc get csv -n ex280-operators
-```
-
-Wait until a CSV whose name starts with `grafana-operator` shows phase `Succeeded`.
-
-## 2. Grade the installed state before you remove it
-
-```bash
-./verify/check.sh 13-installed
-```
-
-The full `./verify/check.sh` run expects the operator to be gone, so grade the midpoint while the CSV is still `Succeeded`.
-
-## 3. Remove it in order
-
-```bash
-./solutions/13-operators.sh uninstall
-```
-
-Order matters:
-
-1. Delete the `Subscription`. If you delete the CSV first, the Subscription creates it again.
-2. Delete the `grafana-operator` CSV in that namespace.
-3. Delete the `OperatorGroup`.
-4. Delete the namespace and wait until it is gone.
-
-CRDs are left in place. Removing CRDs is out of scope, and the Loki CRDs named `*.loki.grafana.com` belong to the cluster logging stack, not to this operator.
+Wait until a CSV whose name starts with `file-integrity-operator` shows phase `Succeeded`.
 
 ## Check
 
 ```bash
+oc get csv -n openshift-file-integrity
+oc get namespace openshift-file-integrity --show-labels
 ./verify/check.sh 13
 ```

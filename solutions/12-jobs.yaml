@@ -1,27 +1,4 @@
 apiVersion: batch/v1
-kind: Job
-metadata:
-  name: ex280-once
-  namespace: ex280-jobs
-spec:
-  backoffLimit: 1
-  template:
-    spec:
-      restartPolicy: Never
-      containers:
-      - name: once
-        image: registry.access.redhat.com/ubi9/ubi:latest
-        imagePullPolicy: IfNotPresent
-        command: ["/bin/bash", "-c", "echo once"]
-        resources:
-          requests:
-            cpu: 50m
-            memory: 64Mi
-          limits:
-            cpu: 200m
-            memory: 256Mi
----
-apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: ex280-tick

@@ -45,3 +45,72 @@ spec:
           limits:
             cpu: 200m
             memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ex280-app-space
+  namespace: ex280-fix
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ex280-app-space
+  template:
+    metadata:
+      labels:
+        app: ex280-app-space
+    spec:
+      containers:
+      - name: app
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ex280-fix-runner
+  namespace: ex280-fix
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ex280-app-scc
+  namespace: ex280-fix
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ex280-app-scc
+  template:
+    metadata:
+      labels:
+        app: ex280-app-scc
+    spec:
+      serviceAccountName: ex280-fix-runner
+      containers:
+      - name: app
+        image: quay.io/openshift/origin-hello-openshift:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        securityContext:
+          runAsUser: 1000
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi

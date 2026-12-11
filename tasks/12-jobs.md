@@ -1,18 +1,17 @@
-# 12 — Job and CronJob
+# 12 — CronJob
 
 ## Scenario
 
-Run a one-shot job and a cron job that keeps succeeding.
+Run a cron job that keeps succeeding. One schedule is the whole task.
 
 ## Constraints
 
 - Namespace `ex280-jobs`.
-- `Job` `ex280-once` completes successfully. Image `registry.access.redhat.com/ubi9/ubi:latest`, command that prints `once` and exits 0, `restartPolicy: Never`.
-- `CronJob` `ex280-tick`, schedule `*/1 * * * *`, same image, command that prints `tick` and exits 0.
+- `CronJob` `ex280-tick`, schedule `*/1 * * * *`.
+- Image `registry.access.redhat.com/ubi9/ubi:latest`, command that prints `tick` and exits 0, `restartPolicy: Never`.
 
 ## Done when
 
-- `ex280-once` has `status.succeeded` of at least 1.
 - `ex280-tick` uses that schedule and has a successful child job. Wait one minute after you create it, then grade.
 
 ## Grade

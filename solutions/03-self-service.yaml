@@ -76,6 +76,26 @@ objects:
       requests.memory: 4Gi
       limits.cpu: "4"
       limits.memory: 8Gi
+- apiVersion: v1
+  kind: LimitRange
+  metadata:
+    name: ex280-default-limits
+    namespace: ${PROJECT_NAME}
+  spec:
+    limits:
+    - type: Container
+      max:
+        cpu: "1"
+        memory: 1Gi
+      min:
+        cpu: 10m
+        memory: 16Mi
+      default:
+        cpu: 200m
+        memory: 256Mi
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
 parameters:
 - name: PROJECT_NAME
 - name: PROJECT_DISPLAYNAME

@@ -1,34 +1,33 @@
-# 13 — Install an operator, then remove it
+# 13 — File Integrity Operator and cluster monitoring
 
 ## Scenario
 
-Install a small optional operator into its own namespace, confirm the CSV, then remove it. Operators that were already installed stay installed.
+Install the File Integrity Operator and turn on cluster monitoring for its namespace. Leave it installed. Operators that were already on the cluster stay installed.
 
 ## Constraints
 
-- Namespace `ex280-operators`, created as a namespace (this avoids the task 03 project quota).
-- `OperatorGroup` `ex280-operators` targets that namespace.
-- `Subscription` `grafana-operator`:
-  - channel `v5`
-  - package `grafana-operator`
-  - source `community-operators`
+- Namespace `openshift-file-integrity`. This operator installs into that namespace.
+- Label `openshift.io/cluster-monitoring=true` on that namespace. Cluster monitoring scrapes the operator's metrics only when this label is present.
+- On OpenShift 4.22, also label `pod-security.kubernetes.io/enforce=privileged`. The operator runs a privileged daemon set, and the namespace rejects those pods without that label.
+- `OperatorGroup` `file-integrity-operator` targets `openshift-file-integrity`.
+- `Subscription` `file-integrity-operator`:
+  - channel `stable`
+  - package `file-integrity-operator`
+  - source `redhat-operators`
   - source namespace `openshift-marketplace`
   - install plan approval `Automatic`
-- This catalog entry supports `OwnNamespace` on this cluster.
-- Wait until a `grafana-operator` CSV in that namespace is `Succeeded`. Grade that midpoint with `./verify/check.sh 13-installed`.
-- Then delete the subscription, the CSV, the operator group, and the namespace.
-- Leave the operator's CRDs in place. Deleting CRDs is out of scope and can hit the wrong objects.
+- Wait until a `file-integrity-operator` CSV in that namespace is `Succeeded`.
+- Do not uninstall it for this task. Task 15 removes the lab's copy.
+
+The install steps are in the 4.22 security guide, [File Integrity Operator](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/file-integrity-operator). The namespace example on that page is where the cluster-monitoring label is set.
 
 ## Done when
 
-- The midpoint check passes while the CSV is `Succeeded`.
-- After removal, namespace `ex280-operators` is gone and no subscription named `grafana-operator` remains.
-- Operators that were already on the cluster are still installed. The grader does not require cert-manager or OpenShift Lightspeed.
+- The namespace has both labels, the subscription matches the constraints, and the CSV is `Succeeded`.
 
 ## Grade
 
 ```bash
-./verify/check.sh 13-installed
 ./verify/check.sh 13
 ```
 

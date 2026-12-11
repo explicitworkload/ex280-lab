@@ -24,12 +24,13 @@ Cap the shop project, give it default container sizes, and make later projects i
   - A template is already set: `oc get template <name> -n openshift-config -o yaml` loads that existing template. Save it under the new name `ex280-project-request`. Leave the template you copied from in place.
 - The template still creates the `Project`, still binds `${PROJECT_ADMIN_USER}` to the `admin` role, and still declares parameters `PROJECT_NAME`, `PROJECT_DISPLAYNAME`, `PROJECT_DESCRIPTION`, `PROJECT_ADMIN_USER`, and `PROJECT_REQUESTING_USER`.
 - The template labels the project `ex280.lab/managed=true` and creates `ResourceQuota` `ex280-default-quota` with pods `20`, requests.cpu `2`, requests.memory `4Gi`, limits.cpu `4`, limits.memory `8Gi`.
+- The same template creates `LimitRange` `ex280-default-limits` in the new project, type `Container`, with the same max, min, default, and defaultRequest as `ex280-shop-limits`. Every new project then gives its containers those sizes. `metadata.labels` on the Project is a map, as in the task 03 walkthrough.
 - `ClusterResourceQuota` `ex280-developers-quota` selects projects labeled `ex280.lab/quota-group=ex280-developers`. Hard limits: pods `20`, requests.cpu `4`, requests.memory `8Gi`, limits.cpu `8`, limits.memory `8Gi`.
 - Put that label on `ex280-shop` only. Leave it off the project template so later unrelated projects stay outside this cluster quota.
 
 ## Done when
 
-- The shop quota, shop limit range, template, project-request pointer, cluster quota, and shop label match the constraints.
+- The shop quota, shop limit range, template (including its quota and container limit range), project-request pointer, cluster quota, and shop label match the constraints.
 
 ## Grade
 

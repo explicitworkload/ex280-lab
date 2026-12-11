@@ -15,6 +15,8 @@ Turn the HTPasswd accounts into OpenShift users, change one password, and give t
 - Group `ex280-developers` contains `ex280-deva` and `ex280-devb` and has `edit` on `ex280-shop`.
 - Group `ex280-leads` contains `ex280-lead` and has `admin` on `ex280-shop`.
 - These three users stay off `cluster-admin`.
+- This lab's accounts stay `ex280-deva`, `ex280-devb`, and `ex280-lead`. The groups stay `ex280-developers` (`edit` on `ex280-shop`) and `ex280-leads` (`admin` on `ex280-shop`). The HTPasswd secret stays the one from task 01.
+- A sitting can ask you to delete the kubeadmin user after another account has `cluster-admin` and you have logged in as that account. On this cluster, leave `secret/kubeadmin` in `kube-system`. Deleting it here removes the break-glass login.
 
 ## Done when
 

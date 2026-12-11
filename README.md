@@ -1,4 +1,4 @@
-# EX280 practice
+# Red Hat Certified OpenShift Container Platform (EX280) 4.22 / 4.18 / 4.14 practice
 
 Practice materials for the [Red Hat Certified OpenShift Administrator exam (EX280)](https://www.redhat.com/en/services/training/red-hat-certified-openshift-administrator-exam).
 
@@ -66,7 +66,7 @@ Grade from the repository root:
 ./verify/check.sh
 ```
 
-`./verify/check.sh` grades safety and tasks 01–14. Task 15 is separate, so a full grade still passes while the lab is installed. Task 13 checks that grafana-operator is absent, so that section also passes before you install it. After the CSV is `Succeeded`, and before you uninstall it, run `./verify/check.sh 13-installed`. A failing safety check means the context in `cluster.env` is not logged in as `admin` or `kubeadmin`. Fix that before you trust the other results.
+`./verify/check.sh` grades safety and tasks 01–14. Task 15 is separate, so a full grade still passes while the lab is installed, except task 13: that check passes only after the File Integrity Operator CSV is `Succeeded` and `openshift-file-integrity` is labeled for cluster monitoring. A failing safety check means the context in `cluster.env` is not logged in as `admin` or `kubeadmin`. Fix that before you trust the other results.
 
 The other two sets use the same pattern:
 
@@ -125,16 +125,16 @@ Work these in order when your exam is 4.22. The same skills, under `e418` names,
 | --- | --- | --- |
 | 01 | [tasks/01-htpasswd.md](tasks/01-htpasswd.md) | HTPasswd identity provider beside the logins already on the cluster |
 | 02 | [tasks/02-users-rbac.md](tasks/02-users-rbac.md) | Users, password change, groups, project RBAC |
-| 03 | [tasks/03-self-service.md](tasks/03-self-service.md) | Quotas, limit range, project template |
+| 03 | [tasks/03-self-service.md](tasks/03-self-service.md) | Quotas, limit range, project template with a limit range |
 | 04 | [tasks/04-manifests.md](tasks/04-manifests.md) | Deployment, service, edge route |
 | 05 | [tasks/05-secrets-configmaps.md](tasks/05-secrets-configmaps.md) | Secret and config map env and files |
 | 06 | [tasks/06-kustomize.md](tasks/06-kustomize.md) | Kustomize overlay |
 | 07 | [tasks/07-templates-helm.md](tasks/07-templates-helm.md) | OpenShift template and Helm |
-| 08 | [tasks/08-tls-routes.md](tasks/08-tls-routes.md) | TLS route and the default ingress controller |
-| 09 | [tasks/09-network-policy.md](tasks/09-network-policy.md) | NetworkPolicy allow and deny |
+| 08 | [tasks/08-tls-routes.md](tasks/08-tls-routes.md) | Edge route using the provided certificate files |
+| 09 | [tasks/09-network-policy.md](tasks/09-network-policy.md) | NetworkPolicy across two projects |
 | 10 | [tasks/10-loadbalancer.md](tasks/10-loadbalancer.md) | LoadBalancer service |
 | 11 | [tasks/11-app-security.md](tasks/11-app-security.md) | Service account, SCC `anyuid`, secret |
-| 12 | [tasks/12-jobs.md](tasks/12-jobs.md) | Job and CronJob |
-| 13 | [tasks/13-operators.md](tasks/13-operators.md) | Install and remove grafana-operator |
-| 14 | [tasks/14-observe.md](tasks/14-observe.md) | Repair a broken app and use the console |
+| 12 | [tasks/12-jobs.md](tasks/12-jobs.md) | CronJob every minute |
+| 13 | [tasks/13-operators.md](tasks/13-operators.md) | File Integrity Operator and cluster monitoring |
+| 14 | [tasks/14-observe.md](tasks/14-observe.md) | Repair broken apps and use the console |
 | 15 | [tasks/15-cleanup.md](tasks/15-cleanup.md) | Remove `ex280` objects and leave every other login in place |

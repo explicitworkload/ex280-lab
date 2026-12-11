@@ -14,11 +14,11 @@ The script records whether provider `ex280-htpasswd` and secret `ex280-htpasswd`
 
 ## 2. Remove the operator, the Helm release, and the namespaces
 
-If `ex280-operators` exists, delete the `grafana-operator` Subscription, then its CSV, then its OperatorGroup. Deleting the Subscription first stops OLM from recreating the CSV.
+If `openshift-file-integrity` exists because this lab installed it, delete the `file-integrity-operator` Subscription, then its CSV, then its OperatorGroup, then the namespace. Deleting the Subscription first stops OLM from recreating the CSV. Skip that namespace when the operator was already installed for another reason.
 
 If Helm is installed and `ex280-helm` exists, `helm uninstall ex280-web -n ex280-helm` removes the release. Deleting the namespace would remove the release secret too. Uninstalling first is the clean Helm path.
 
-Then delete every namespace whose name starts with `ex280-` and wait until each is gone. That list includes `ex280-shop`, `ex280-net`, `ex280-tcp`, `ex280-secure`, `ex280-jobs`, `ex280-operators`, and `ex280-fix`. Deleting `ex280-tcp` deletes the LoadBalancer Service, and the AWS cloud controller deletes the load balancer.
+Then delete every namespace whose name starts with `ex280-` and wait until each is gone. That list includes `ex280-shop`, `ex280-db`, `ex280-check`, `ex280-tcp`, `ex280-secure`, `ex280-jobs`, and `ex280-fix`. Deleting `ex280-tcp` deletes the LoadBalancer Service, and the AWS cloud controller deletes the load balancer.
 
 ## 3. Delete cluster objects and identities
 
@@ -51,7 +51,7 @@ If the provider or the secret existed at the start, restart `deployment/oauth-op
 
 ## 6. What stays
 
-User `admin` and every identity provider other than `ex280-htpasswd` stay. cert-manager and Lightspeed stay when they were already installed. CRDs stay, including the Loki CRDs under `loki.grafana.com`.
+User `admin` and every identity provider other than `ex280-htpasswd` stay. cert-manager and Lightspeed stay when they were already installed. CRDs stay, including the File Integrity Operator CRDs.
 
 ## Check
 

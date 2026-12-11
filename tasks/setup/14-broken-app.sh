@@ -5,4 +5,4 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "${ROOT}/lib/common.sh"
 require_admin
 oclab apply -f "${ROOT}/tasks/setup/14-broken-app.yaml"
-echo "seeded ex280-fix/ex280-app with a missing image tag and a missing MESSAGE key"
+echo "seeded ex280-fix: missing image tag, missing MESSAGE key, image whitespace, and a service account without anyuid"
