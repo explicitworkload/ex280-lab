@@ -8,6 +8,15 @@ Before you start, open your Red Hat account and read the OpenShift version on th
 
 The tasks are original practice mapped to those objectives. They are not exam items.
 
+## Contents
+
+- [What the exam asks of you](#what-the-exam-asks-of-you)
+- [Which folder matches your exam](#which-folder-matches-your-exam)
+- [How to run a task](#how-to-run-a-task)
+- [Keep the three labs apart](#keep-the-three-labs-apart)
+- [Repository map](#repository-map)
+- [4.22 tasks](#422-tasks)
+
 ## What the exam asks of you
 
 EX280 is a performance exam. You get a live cluster and about 3 hours, and the work you do has to still be there and working when you finish. Each task is a goal on that cluster. You look up the docs, make the change, and check that it holds.
